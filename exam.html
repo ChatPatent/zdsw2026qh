@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>答题入口 · 专利撰写与代理实务随堂测试</title>
+<script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
+<script>
+(function(){
+  var cfg=window.WB_CONFIG||{}, sc=cfg.sharecode||'';
+  if(!sc){try{sc=new URLSearchParams(location.search).get('sharecode')||'';}catch(e){}}
+  if(sc&&!cfg.sharecode){try{localStorage.setItem('wb_sharecode',sc);}catch(e){}}
+  if(!sc){try{sc=localStorage.getItem('wb_sharecode')||'';}catch(e){}}
+  window.WB_SC=sc;
+  window.WB_Q=(sc&&!cfg.apiBase)?('?sharecode='+encodeURIComponent(sc)):'';
+  document.write('<link rel="stylesheet" href="style.css'+window.WB_Q+'">');
+})();
+</script>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="brand"><div class="logo">专</div><div>答题入口<small>专利撰写与代理实务 · 随堂测试</small></div></div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div class="timer" id="timerBox"><b id="timer">90:00</b><span>剩余时间</span></div>
+    <button class="btn ghost sm" id="btnSubmit" style="display:none">交卷</button>
+  </div>
+</div></div>
+
+<div class="wrap" style="max-width:920px">
+  <!-- 基本信息 -->
+  <div id="loginCard" class="card center" style="margin-top:34px">
+    <h2 style="margin:0 0 4px">填写基本信息</h2>
+    <p class="muted" style="margin:0;font-size:13px">信息将随答卷一并提交，用于成绩明细列表，请准确填写。</p>
+    <div class="form-grid">
+      <div class="field"><label>姓名</label><input class="input" id="fName" placeholder="请输入姓名" autocomplete="off"></div>
+      <div class="field"><label>学号</label><input class="input" id="fSid" placeholder="请输入学号" autocomplete="off"></div>
+      <div class="field"><label>班级</label><input class="input" id="fClass" placeholder="如：知识产权 241 班" autocomplete="off"></div>
+      <div class="field"><label>卷别</label><select class="input" id="fPaper"><option value="A">A 卷</option><option value="B">B 卷</option></select></div>
+    </div>
+    <div style="background:var(--brand-l);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--brand-d);line-height:1.8">
+      考试时长 90 分钟，满分为 100 分（选择题 20 分、简答题 30 分、实务题 50 分）。<br>
+      倒计时结束后将<b>基于已填写内容自动交卷</b>；作答过程中草稿会自动保存在本机，刷新页面不会丢失。
+    </div>
+    <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
+    <p class="tiny" style="text-align:center;margin:12px 0 0">同一学号在同一卷别仅可提交一次，请确认无误后作答。</p>
+    <div id="loadErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
+  </div>
+
+  <!-- 答题区 -->
+  <div id="examArea" class="hidden">
+    <div class="card soft" style="margin-top:24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px">
+        <div style="font-weight:700" id="who"></div>
+        <div class="tiny" id="paperName"></div>
+      </div>
+      <div style="flex:1;min-width:220px">
+        <div class="tiny" style="margin-bottom:5px">作答进度　<span id="progText">0 / 10</span></div>
+        <div class="progress"><i id="progBar" style="width:0%"></i></div>
+      </div>
+    </div>
+    <div id="questions"></div>
+    <div class="card soft center" style="margin:22px 0 50px;text-align:center">
+      <div style="font-weight:700;margin-bottom:6px">确认交卷？</div>
+      <p class="muted" style="font-size:13px;margin:0 0 14px">交卷后不可再修改；倒计时结束将自动基于已填写内容交卷。</p>
+      <button class="btn primary" id="btnSubmit2" style="min-width:200px">提交答卷</button>
+    </div>
+  </div>
+
+  <!-- 提交成功 -->
+  <div id="doneCard" class="card center hidden" style="margin-top:44px;text-align:center">
+    <div style="font-size:48px;color:var(--green)">✓</div>
+    <h2 style="margin:6px 0">答卷已提交</h2>
+    <p class="muted" id="doneMsg" style="font-size:13.5px"></p>
+    <a class="btn ghost" href="index.html" style="margin-top:10px">返回首页</a>
+  </div>
+</div>
+<div id="toast"></div>
+<script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
+<script>
+let BANK=null, SESSION=null, TICK=null, START_TS=0;
+const KEY='patent_exam_session_v1';
+const $=id=>document.getElementById(id);
+
+function fmtTime(ms){
+  if(ms<0)ms=0;
+  const s=Math.floor(ms/1000), m=Math.floor(s/60), ss=s%60;
+  return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+}
+function saveSession(){
+  if(SESSION) try{localStorage.setItem(KEY,JSON.stringify(SESSION));}catch(e){}
+}
+function loadSession(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.info&&s.deadline)return s;}catch(e){}
+  return null;
+}
+function answered(q,ans){
+  if(q.type==='choice')return !!ans;
+  return !!(ans&&String(ans).trim());
+}
+function render(){
+  const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
+  $('who').textContent=SESSION.info.name+'　·　'+SESSION.info.student_id+'　·　'+SESSION.info.class_name;
+  $('paperName').textContent=p.name+'　'+p.subtitle;
+  const groups=[['choice','一、选择题（共 5 题，每题 4 分，共 20 分）'],
+                ['short','二、简答题（共 3 题，共 30 分）'],
+                ['practice','三、实务题（共 2 题，共 50 分）']];
+  let html='';
+  groups.forEach(([t,title])=>{
+    html+='<div class="sec-title"><div class="bar"></div><h2>'+title+'</h2></div>';
+    p.questions.filter(q=>q.type===t).forEach(q=>{
+      const v=SESSION.answers[q.id]||'';
+      html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead"><span class="no">'+esc(q.no)+'</span>'
+        +'<span class="pill">'+q.score+' 分</span></div>'
+        +'<div class="qtext">'+esc(q.stem)+'</div>';
+      if(q.type==='choice'){
+        html+='<div class="opts">';
+        q.options.forEach((op,i)=>{
+          const letter=op.trim().charAt(0);
+          const on=v===letter?' on':'';
+          html+='<label class="opt'+on+'"><input type="radio" name="q_'+q.id+'" value="'+letter+'"'+(v===letter?' checked':'')+'><span>'+esc(op)+'</span></label>';
+        });
+        html+='</div>';
+      }else{
+        html+='<textarea class="input" rows="'+(q.type==='practice'?10:6)+'" placeholder="请在此作答，建议按任务小问分点作答并写明理由与依据…" data-q="'+q.id+'">'+esc(v)+'</textarea>';
+      }
+      html+='<div class="qmeta"><span class="tiny">'+esc(q.id)+'</span><span class="tiny" id="st_'+q.id+'"></span></div></div>';
+    });
+  });
+  $('questions').innerHTML=html;
+  $('questions').querySelectorAll('input[type=radio]').forEach(el=>{
+    el.addEventListener('change',()=>{
+      const qid=el.name.slice(2);
+      SESSION.answers[qid]=el.value;
+      el.closest('.opts').querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));
+      el.closest('.opt').classList.add('on');
+      saveSession();updateProgress();
+    });
+  });
+  $('questions').querySelectorAll('textarea').forEach(el=>{
+    el.addEventListener('input',()=>{SESSION.answers[el.dataset.q]=el.value;saveSession();updateProgress();});
+  });
+  updateProgress();
+}
+function updateProgress(){
+  const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
+  const n=p.questions.filter(q=>answered(q,SESSION.answers[q.id])).length;
+  $('progText').textContent=n+' / '+p.questions.length;
+  $('progBar').style.width=(n/p.questions.length*100)+'%';
+  p.questions.forEach(q=>{const el=$('st_'+q.id);if(el){el.textContent=answered(q,SESSION.answers[q.id])?'✓ 已作答':'未作答';}});
+}
+function startTimer(){
+  $('btnSubmit').style.display='';
+  clearInterval(TICK);
+  const tick=()=>{
+    const left=SESSION.deadline-Date.now();
+    $('timer').textContent=fmtTime(left);
+    $('timerBox').classList.toggle('warn',left<10*60*1000);
+    if(left<=0){clearInterval(TICK);toast('考试时间结束，正在自动交卷…');submit(true);}
+  };
+  tick();TICK=setInterval(tick,1000);
+}
+function enterExam(s){
+  SESSION=s;START_TS=Date.now();
+  $('loginCard').classList.add('hidden');$('examArea').classList.remove('hidden');
+  render();startTimer();window.scrollTo(0,0);
+}
+async function submit(auto){
+  clearInterval(TICK);TICK=null;
+  const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
+  const payload={name:SESSION.info.name,student_id:SESSION.info.student_id,
+    class_name:SESSION.info.class_name,paper:SESSION.info.paper,
+    answers:SESSION.answers,elapsed:Math.round((Date.now()-START_TS)/1000)};
+  try{
+    const r=await post('/api/submit',payload);
+    clearInterval(TICK);localStorage.removeItem(KEY);
+    $('examArea').classList.add('hidden');$('btnSubmit').style.display='none';
+    $('doneCard').classList.remove('hidden');
+    $('doneMsg').innerHTML=(auto?'考试时间已到，系统已基于已填写内容自动交卷。':'你的答卷已成功提交。')+
+      '<br>提交时间：'+esc(r.submitted_at)+'　｜　卷别：'+esc(SESSION.info.paper)+' 卷　｜　答卷编号：'+r.id;
+    window.scrollTo(0,0);
+  }catch(e){
+    toast('提交失败：'+e.message,5000);
+    if(!auto){startTimer();}else{TICK=setInterval(()=>{if(SESSION.deadline-Date.now()<=0){clearInterval(TICK);submit(true);}},3000);}
+  }
+}
+
+function showLoadErr(msg){
+  const el=$('loadErr');if(el){el.textContent=msg;el.classList.remove('hidden');}
+}
+async function ensureBank(){
+  if(BANK)return true;
+  try{BANK=await api('/api/papers');$('loadErr').classList.add('hidden');return true;}
+  catch(e){
+    showLoadErr('题库加载失败：'+e.message+'。请点击「开始答题」重试或刷新页面；若仍失败，请用带分享码的完整链接重新打开本页面。');
+    return false;
+  }
+}
+(async function(){
+  await ensureBank();
+  const s=loadSession();
+  if(s){if(!await ensureBank())return;toast('已恢复上次作答的草稿');enterExam(s);return;}
+  $('btnStart').onclick=async()=>{
+    const info={name:$('fName').value.trim(),student_id:$('fSid').value.trim(),
+      class_name:$('fClass').value.trim(),paper:$('fPaper').value};
+    if(!info.name||!info.student_id||!info.class_name){toast('请完整填写姓名、学号、班级');return;}
+    if(!await ensureBank())return;
+    const sess={info,answers:{},deadline:Date.now()+90*60*1000};
+    saveSession();enterExam(sess);
+  };
+  const go=auto=>{
+    if(!SESSION)return;
+    const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
+    const n=p.questions.filter(q=>answered(q,SESSION.answers[q.id])).length;
+    if(!auto&&n<p.questions.length&&!confirm('还有 '+(p.questions.length-n)+' 题未作答，确定交卷吗？'))return;
+    if(!auto&&!confirm('交卷后不可修改，确定提交吗？'))return;
+    submit(auto);
+  };
+  $('btnSubmit').onclick=()=>go(false);
+  $('btnSubmit2').onclick=()=>go(false);
+})();
+</script>
+</body>
+</html>

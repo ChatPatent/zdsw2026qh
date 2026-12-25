@@ -1,1 +1,63 @@
-Hello World.
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专利撰写与代理实务 · 随堂测试答题与阅卷系统</title>
+<script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
+<script>
+(function(){
+  var cfg=window.WB_CONFIG||{}, sc=cfg.sharecode||'';
+  if(!sc){try{sc=new URLSearchParams(location.search).get('sharecode')||'';}catch(e){}}
+  if(sc&&!cfg.sharecode){try{localStorage.setItem('wb_sharecode',sc);}catch(e){}}
+  if(!sc){try{sc=localStorage.getItem('wb_sharecode')||'';}catch(e){}}
+  window.WB_SC=sc;
+  window.WB_Q=(sc&&!cfg.apiBase)?('?sharecode='+encodeURIComponent(sc)):'';
+  document.write('<link rel="stylesheet" href="style.css'+window.WB_Q+'">');
+})();
+</script>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="brand"><div class="logo">专</div><div>专利撰写与代理实务<small>2026—2027 学年第一学期 · 随堂测试</small></div></div>
+  <span class="pill">在线答题 / 在线阅卷</span>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>随堂测试 · 答题与阅卷系统</h1>
+    <p>两节课合计 90 分钟，A / B 两套平行卷。请从下方入口进入；作答完成后系统自动保存答卷，到时将基于已填写内容自动交卷。</p>
+    <div class="stats">
+      <div class="stat"><b>90 min</b><span>考试时长</span></div>
+      <div class="stat"><b>10 题</b><span>选择 5 · 简答 3 · 实务 2</span></div>
+      <div class="stat"><b>100 分</b><span>满分</span></div>
+      <div class="stat"><b>A / B 卷</b><span>平行命题</span></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="entry a">
+      <div class="deco"></div>
+      <div class="ico">✎</div>
+      <h2>答题入口</h2>
+      <p>供同学们作答。填写姓名、学号、班级并选择卷别后开始答题，系统提供 90 分钟倒计时与草稿自动保存。</p>
+      <a class="go" href="exam.html">进入答题 →</a>
+    </div>
+    <div class="entry b">
+      <div class="deco"></div>
+      <div class="ico">✓</div>
+      <h2>阅卷入口</h2>
+      <p>供任课教师使用（需口令）。自动阅卷给出明细成绩、小计、总成绩与评阅过程；支持人工补充阅卷、成绩明细列表及 PDF / Word 单个或批量导出。</p>
+      <a class="go" href="grading.html">进入阅卷 →</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    《专利撰写与代理实务》随堂测试 · 所有试题围绕专利撰写与代理主题<br>
+    系统使用过程中不调用 AI 大模型，不消耗 WorkBuddy 积分；答卷数据保存在本应用服务端。
+  </div>
+</div>
+<div id="toast"></div>
+<script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
+</body>
+</html>

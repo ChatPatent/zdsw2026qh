@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阅卷入口 · 专利撰写与代理实务随堂测试</title>
+<script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
+<script>
+(function(){
+  var cfg=window.WB_CONFIG||{}, sc=cfg.sharecode||'';
+  if(!sc){try{sc=new URLSearchParams(location.search).get('sharecode')||'';}catch(e){}}
+  if(sc&&!cfg.sharecode){try{localStorage.setItem('wb_sharecode',sc);}catch(e){}}
+  if(!sc){try{sc=localStorage.getItem('wb_sharecode')||'';}catch(e){}}
+  window.WB_SC=sc;
+  window.WB_Q=(sc&&!cfg.apiBase)?('?sharecode='+encodeURIComponent(sc)):'';
+  document.write('<link rel="stylesheet" href="style.css'+window.WB_Q+'">');
+})();
+</script>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="brand"><div class="logo">专</div><div>阅卷入口<small>自动阅卷 · 人工阅卷 · 成绩明细 · 导出</small></div></div>
+  <span class="pill g" id="whoPill">教师端</span>
+</div></div>
+
+<div class="wrap">
+  <!-- 口令 -->
+  <div id="loginCard" class="card center" style="margin-top:40px">
+    <h2 style="margin:0 0 4px">教师阅卷登录</h2>
+    <p class="muted" style="margin:0 0 18px;font-size:13px">请输入阅卷口令（任课教师专用）。</p>
+    <div style="display:flex;gap:10px">
+      <input class="input" id="fToken" type="password" placeholder="阅卷口令" style="flex:1">
+      <button class="btn primary" id="btnLogin">进入</button>
+    </div>
+    <p class="tiny" style="margin:12px 0 0">口令仅用于保护答卷与参考答案，学生端不会接触任何答案内容。</p>
+    <div id="loginErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
+  </div>
+
+  <div id="main" class="hidden" style="padding-bottom:60px">
+    <div class="grid4 kpis" style="margin-top:26px" id="kpis"></div>
+
+    <div class="card soft" style="margin-top:18px">
+      <div class="toolbar">
+        <button class="btn green" id="btnAutoAll">⚡ 一键自动阅卷（全部）</button>
+        <button class="btn ghost" id="btnRefresh">刷新</button>
+        <div class="sep"></div>
+        <select class="input" id="expFmt" style="width:150px">
+          <option value="zip-pdf">批量 PDF（ZIP）</option>
+          <option value="zip-docx">批量 Word（ZIP）</option>
+        </select>
+        <button class="btn primary" id="btnExportBatch">批量导出所选</button>
+        <button class="btn ghost" id="btnExportAll">导出全部答卷</button>
+        <button class="btn ghost" id="btnCsv">导出成绩明细 CSV</button>
+        <span class="tiny" id="selInfo"></span>
+      </div>
+      <div class="toolbar" style="margin-top:0">
+        <select class="input" id="filtPaper" style="width:130px"><option value="">全部卷别</option><option value="A">A 卷</option><option value="B">B 卷</option></select>
+        <input class="input" id="filtKey" placeholder="按姓名 / 学号 / 班级筛选" style="width:220px">
+        <span class="tiny">提示：备注栏标注「★ 建议优先人工复核」的同学，可点击「评阅 / 人工补充」逐题确认。</span>
+      </div>
+    </div>
+
+    <div class="tblwrap" style="margin-top:18px">
+      <table id="tbl">
+        <thead><tr>
+          <th><input type="checkbox" id="chkAll"></th><th>姓名</th><th>学号</th><th>班级</th><th>卷别</th>
+          <th>选择题<br>/20</th><th>简答题<br>/30</th><th>实务题<br>/50</th><th>总成绩<br>/100</th>
+          <th>阅卷方式</th><th>备注（是否需人工确认）</th><th>提交时间</th><th>操作</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty hidden" id="empty">暂无答卷。学生通过「答题入口」提交后，答卷将出现在这里。</div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
+<script>
+let TOKEN=sessionStorage.getItem('teacher_token')||'', ITEMS=[], BANK=null;
+const $=id=>document.getElementById(id);
+const tid=r=>r.id;
+
+function auth(){
+  return api('/api/list'+qurl({token:TOKEN}));
+}
+async function load(){
+  const r=await auth();ITEMS=r.items||[];render();
+}
+function filtered(){
+  const p=$('filtPaper').value,k=($('filtKey').value||'').trim();
+  return ITEMS.filter(x=>(!p||x.paper===p)&&(!k||[x.name,x.student_id,x.class_name].some(v=>String(v).includes(k))));
+}
+function render(){
+  const list=ITEMS, graded=list.filter(x=>x.grade);
+  const avg=graded.length?(graded.reduce((s,x)=>s+x.grade.total,0)/graded.length).toFixed(1):'—';
+  const max=graded.length?Math.max(...graded.map(x=>x.grade.total)):'—';
+  $('kpis').innerHTML=[['答卷总数',list.length],['已阅卷',graded.length],['平均分',avg],['最高分',max]]
+    .map(([t,v])=>'<div class="k"><b>'+v+'</b><span>'+t+'</span></div>').join('');
+  const rows=filtered();
+  $('empty').classList.toggle('hidden',rows.length>0);
+  $('tbody').innerHTML=rows.map(x=>{
+    const g=x.grade,st=g?g.subtotals:{'选择题':0,'简答题':0,'实务题':0};
+    const mode=g?(x.manual?'<span class="badge manual">人工阅卷</span>':'<span class="badge auto">自动阅卷</span>'):'<span class="badge none">未阅卷</span>';
+    const remark=g?(g.remark||''):'待自动阅卷';
+    return '<tr><td><input type="checkbox" class="ck" value="'+x.id+'"></td>'
+      +'<td><b>'+esc(x.name)+'</b></td><td class="num">'+esc(x.student_id)+'</td><td>'+esc(x.class_name)+'</td>'
+      +'<td>'+esc(x.paper)+' 卷</td><td class="num">'+(st['选择题']||0)+'</td><td class="num">'+(st['简答题']||0)
+      +'</td><td class="num">'+(st['实务题']||0)+'</td><td class="total num"><b>'+(g?g.total:'—')+'</b></td>'
+      +'<td>'+mode+'</td><td class="note">'+esc(remark)+'</td><td class="tiny">'+esc(x.submitted_at)+'</td>'
+      +'<td><button class="btn ghost sm" onclick="openReview('+x.id+')">评阅 / 人工补充</button> '
+      +'<button class="btn ghost sm" onclick="exportOne('+x.id+',\'pdf\')">PDF</button> '
+      +'<button class="btn ghost sm" onclick="exportOne('+x.id+',\'docx\')">Word</button> '
+      +'<button class="btn danger sm" onclick="delOne('+x.id+')">删除</button></td></tr>';
+  }).join('');
+  const cks=[...document.querySelectorAll('.ck')];
+  $('selInfo').textContent='已选 '+cks.filter(c=>c.checked).length+' 份 · 当前显示 '+rows.length+' 份';
+  $('chkAll').checked=cks.length>0&&cks.every(c=>c.checked);
+  $('chkAll').onchange=e=>{cks.forEach(c=>c.checked=e.target.checked);renderSel();};
+  cks.forEach(c=>c.onchange=renderSel);
+}
+function renderSel(){
+  const cks=[...document.querySelectorAll('.ck')];
+  $('selInfo').textContent='已选 '+cks.filter(c=>c.checked).length+' 份 · 当前显示 '+filtered().length+' 份';
+  $('chkAll').checked=cks.length>0&&cks.every(c=>c.checked);
+}
+function selected(){return [...document.querySelectorAll('.ck:checked')].map(c=>+c.value);}
+function exportOne(id,fmt){
+  const u=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:id});
+  window.location.href=u;toast('正在生成'+ (fmt==='pdf'?'PDF':'Word') +'…');
+}
+function exportBatch(all){
+  const ids=all?filtered().map(x=>x.id):selected();
+  if(!ids.length){toast('请先勾选要导出的答卷');return;}
+  const fmt=$('expFmt').value;
+  window.location.href=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:ids.join(',')});
+  toast('正在批量生成 '+ids.length+' 份报告，请稍候…',4000);
+}
+async function delOne(id){
+  if(!confirm('确定删除该答卷？此操作不可恢复。'))return;
+  await post('/api/delete',{token:TOKEN,id});toast('已删除');load();
+}
+async function autoAll(){
+  if(!confirm('将对全部答卷执行自动阅卷（已有人工作业的结果会保留人工状态，评阅明细以本次自动结果为基础）。继续？'))return;
+  const r=await post('/api/grade',{token:TOKEN,mode:'auto'});
+  toast('已自动阅卷 '+r.count+' 份');load();
+}
+function exportCsv(){
+  const head=['姓名','学号','班级','卷别','选择题/20','简答题/30','实务题/50','总成绩/100','阅卷方式','备注','提交时间'];
+  const rows=filtered().map(x=>{const g=x.grade,st=g?g.subtotals:{'选择题':0,'简答题':0,'实务题':0};
+    return [x.name,x.student_id,x.class_name,x.paper+'卷',st['选择题']||0,st['简答题']||0,st['实务题']||0,
+      g?g.total:'',g?(x.manual?'人工阅卷':'自动阅卷'):'未阅卷',g?(g.remark||''):'待自动阅卷',x.submitted_at];});
+  const csv='\ufeff'+[head,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='成绩明细列表.csv';a.click();toast('成绩明细已导出');
+}
+
+async function openReview(id){
+  const x=ITEMS.find(i=>i.id===id);if(!x)return;
+  if(!BANK)BANK=await api('/api/papers');
+  const paper=BANK.papers.find(p=>p.id===x.paper);
+  let g=x.grade, preview=false;
+  if(!g){const pv=await api('/api/preview'+qurl({token:TOKEN,id}));g=pv.grade;preview=true;}
+  let html='<div class="mhead"><div><b>答卷评阅 · '+esc(x.name)+'（'+esc(x.student_id)+'）</b>'
+    +'<div class="tiny">'+esc(x.class_name)+' · '+esc(x.paper)+' 卷 · 参考总分 '+g.total+' / 100'
+    +(preview?'（采分点参考评分，未落库）':'')+'</div></div>'
+    +'<button class="close" onclick="closeModal()">×</button></div><div class="mbody">';
+  if(preview)html+='<div class="good" style="margin-bottom:14px">尚未自动阅卷：下方为采分点参考评分与评阅过程，可直接修改分数进行人工阅卷；保存后即为人工阅卷结果。</div>';
+  const details=g?g.details:[];
+  const detailMap={};details.forEach(d=>detailMap[d.id]=d);
+  paper.questions.forEach(q=>{
+    const d=detailMap[q.id]||{answer:(x.answers[q.id]||''),score:0,full:q.score,
+      good:[],weak:[],auto_comment:'尚未自动阅卷',manual_comment:''};
+    const cur=d.final_score!==undefined?d.final_score:d.score;
+    html+='<div class="review-q"><h4>'+esc(q.no)+'　【'+q.score+' 分】　'+esc(q.id)+'</h4>'
+      +'<details><summary class="tiny" style="cursor:pointer">展开题干</summary><div class="ref">'+esc(q.stem)
+      +(q.options?q.options.map(o=>'\n'+o).join(''):'')+'</div></details>'
+      +'<div class="tiny" style="margin-top:8px">学生答案：</div><div class="answer">'+esc(d.answer||'（未作答）')+'</div>'
+      +'<details><summary class="tiny" style="cursor:pointer">参考答案与评分细则</summary>'
+      +'<div class="ref">'+esc(q.answer_text)+'</div>'
+      +'<div class="tiny">采分点：'+q.rubric.map(r=>r.k+'（'+r.score+' 分）').join('；')+'</div></details>'
+      +'<div class="tiny" style="margin-top:8px">评阅过程（自动阅卷）</div>'
+      +'<div class="good">自动评语：'+esc(d.auto_comment||'—')+'</div>'
+      +(d.good||[]).map(t=>'<div class="good">答得好的地方：'+esc(t)+'</div>').join('')
+      +(d.weak||[]).map(t=>'<div class="weak">错在哪／不足之处：'+esc(t)+'</div>').join('')
+      +'<div class="scoreline"><span class="tiny">本题得分</span>'
+      +'<input class="input" type="number" min="0" max="'+q.score+'" step="0.5" value="'+cur+'" id="sc_'+q.id+'" style="width:90px">'
+      +'<span class="tiny">/ '+q.score+' 分</span></div>'
+      +'<div class="field" style="margin-top:8px"><label>教师评语（可选）</label>'
+      +'<input class="input" id="cm_'+q.id+'" value="'+esc(d.manual_comment||'')+'" placeholder="如：要点齐全但论述顺序可优化"></div>'
+      +'</div>';
+  });
+  html+='<div class="field" style="margin:14px 0"><label>备注（是否需人工确认该同学成绩）</label>'
+    +'<input class="input" id="remarkInput" value="'+esc(g?(g.remark||''):'已人工阅卷确认')+'"></div>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">关闭</button>'
+    +'<button class="btn green" id="btnSaveManual">保存人工阅卷结果</button></div></div>';
+  openModal(html);
+  $('btnSaveManual').onclick=async()=>{
+    const scores={};
+    paper.questions.forEach(q=>{
+      scores[q.id]={score:parseFloat($('sc_'+q.id).value)||0,comment:$('cm_'+q.id).value};
+    });
+    try{
+      await post('/api/grade',{token:TOKEN,mode:'manual',id,scores,remark:$('remarkInput').value});
+      toast('人工阅卷结果已保存');closeModal();load();
+    }catch(e){toast('保存失败：'+e.message);}
+  };
+}
+
+(async function(){
+  $('btnLogin').onclick=async()=>{
+    TOKEN=$('fToken').value.trim();
+    const er=$('loginErr');er.classList.add('hidden');
+    try{await auth();sessionStorage.setItem('teacher_token',TOKEN);
+      $('loginCard').classList.add('hidden');$('main').classList.remove('hidden');load();
+    }catch(e){toast(e.message);er.textContent='进入失败：'+e.message+'。请确认口令正确，并用带分享码的完整链接重新打开本页面。';er.classList.remove('hidden');}
+  };
+  $('fToken').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click();});
+  $('btnAutoAll').onclick=autoAll;
+  $('btnRefresh').onclick=()=>load();
+  $('btnExportBatch').onclick=()=>exportBatch(false);
+  $('btnExportAll').onclick=()=>exportBatch(true);
+  $('btnCsv').onclick=exportCsv;
+  $('filtPaper').onchange=render;
+  $('filtKey').oninput=render;
+  if(TOKEN){
+    try{await auth();$('loginCard').classList.add('hidden');$('main').classList.remove('hidden');load();}
+    catch(e){sessionStorage.removeItem('teacher_token');}
+  }
+})();
+</script>
+</body>
+</html>

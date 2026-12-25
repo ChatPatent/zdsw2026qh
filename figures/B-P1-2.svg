@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" width="460" height="360"><rect width="460" height="360" fill="#fff"/><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="0.55"/></pattern><pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#000" stroke-width="0.5"/></pattern></defs>
+<text x="230.0" y="32.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="middle" fill="#000" font-weight="bold">（沿滑槽纵向剖视图）</text>
+<path d="M 60 150 L 60 236 L 400 236 L 400 150 L 316 150 L 316 176 L 292 176 L 292 214 L 168 214 L 168 176 L 144 176 L 144 150 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 176 176 L 176 210 L 284 210 L 284 176 L 258 176 L 258 150 L 202 150 L 202 176 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch2)" stroke-linejoin="round"/>
+<path d="M 218 74 L 242 74 L 242 150 L 218 150 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch2)" stroke-linejoin="round"/>
+<ellipse cx="230.0" cy="150.0" rx="7.0" ry="7.0" stroke="#000" stroke-width="1.20" fill="#fff"/>
+<path d="M 230.0,178.0 L 227.0,181.7 L 233.0,185.3 L 227.0,189.0 L 233.0,192.7 L 227.0,196.3 L 230.0,200.0" stroke="#000" stroke-width="0.90" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="224.0" y="200.0" width="12.0" height="16.0" stroke="#000" stroke-width="1.20" fill="#fff"/>
+<rect x="164.0" y="214.0" width="12.0" height="10.0" stroke="#000" stroke-width="0.90" fill="#fff"/>
+<rect x="194.0" y="214.0" width="12.0" height="10.0" stroke="#000" stroke-width="0.90" fill="#fff"/>
+<rect x="254.0" y="214.0" width="12.0" height="10.0" stroke="#000" stroke-width="0.90" fill="#fff"/>
+<rect x="284.0" y="214.0" width="12.0" height="10.0" stroke="#000" stroke-width="0.90" fill="#fff"/>
+<rect x="314.0" y="214.0" width="12.0" height="10.0" stroke="#000" stroke-width="0.90" fill="#fff"/>
+<rect x="344.0" y="214.0" width="12.0" height="10.0" stroke="#000" stroke-width="0.90" fill="#fff"/>
+<line x1="90.0" y1="200.0" x2="62.0" y2="268.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="90.0" cy="200.0" r="1.5" fill="#000"/>
+<rect x="54.5" y="257.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="62.0" y="268.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">1</text>
+<line x1="304.0" y1="216.0" x2="360.0" y2="264.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="304.0" cy="216.0" r="1.5" fill="#000"/>
+<rect x="352.5" y="253.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="360.0" y="264.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">2</text>
+<line x1="230.0" y1="100.0" x2="300.0" y2="76.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="230.0" cy="100.0" r="1.5" fill="#000"/>
+<rect x="292.5" y="65.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="300.0" y="76.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">3</text>
+<line x1="192.0" y1="190.0" x2="118.0" y2="120.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="192.0" cy="190.0" r="1.5" fill="#000"/>
+<rect x="110.5" y="109.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="118.0" y="120.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">4</text>
+<line x1="230.0" y1="190.0" x2="152.0" y2="62.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="230.0" cy="190.0" r="1.5" fill="#000"/>
+<rect x="144.5" y="51.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="152.0" y="62.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">5</text>
+<line x1="200.0" y1="219.0" x2="148.0" y2="292.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="200.0" cy="219.0" r="1.5" fill="#000"/>
+<rect x="140.5" y="281.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="148.0" y="292.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">6</text>
+<line x1="230.0" y1="150.0" x2="348.0" y2="118.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="230.0" cy="150.0" r="1.5" fill="#000"/>
+<rect x="340.5" y="107.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="348.0" y="118.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">7</text>
+<text x="230.0" y="348.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">图 2</text></svg>

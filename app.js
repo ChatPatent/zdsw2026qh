@@ -83,3 +83,39 @@ function closeModal() {
   if (m) m.remove();
   document.body.style.overflow = '';
 }
+
+/* ---------- 专利附图：题内展示与点击放大 ---------- */
+function figSrc(p) {
+  // 静态附图：同源部署（WorkBuddy 网关）需带 sharecode；Pages 静态托管用本地相对路径
+  return WB_BASE ? p : wbUrl(p);
+}
+function figHtml(q, lazy) {
+  if (!q || !q.figures || !q.figures.length) return '';
+  var s = '<div class="figbox"><div class="fig-note"><b>【附图】</b> ' + esc(q.figure_note || '')
+    + '</div><div class="fig-grid">';
+  q.figures.forEach(function (fg) {
+    s += '<figure class="fig"><img src="' + esc(figSrc(fg.src)) + '" alt="'
+      + esc(fg.no + '　' + fg.caption) + '"' + (lazy ? ' loading="lazy"' : '')
+      + ' onclick="showFig(this)"><figcaption><b>' + esc(fg.no) + '</b>　'
+      + esc(fg.caption) + '</figcaption></figure>';
+  });
+  s += '</div><div class="refnums">附图标记说明：' + esc((q.refnums || []).join('；'))
+    + '</div><div class="tiny" style="margin-top:6px">点击附图可放大查看</div></div>';
+  return s;
+}
+function showFig(img) {
+  var old = document.getElementById('figmask');
+  if (old) old.remove();
+  var m = document.createElement('div');
+  m.className = 'figmask'; m.id = 'figmask';
+  m.innerHTML = '<div class="figlight"><button class="figclose" onclick="closeFig()">×</button>'
+    + '<img src="' + esc(img.src) + '" alt="' + esc(img.alt) + '">'
+    + '<div class="cap">' + esc(img.alt) + '</div></div>';
+  m.addEventListener('click', function (e) { if (e.target === m) closeFig(); });
+  document.body.appendChild(m);
+}
+function closeFig() {
+  var m = document.getElementById('figmask');
+  if (m) m.remove();
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFig(); });

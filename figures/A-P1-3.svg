@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" width="460" height="360"><rect width="460" height="360" fill="#fff"/><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="0.55"/></pattern><pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#000" stroke-width="0.5"/></pattern></defs>
+<path d="M 92 74 L 92 258 Q 128 270 164 258 L 164 74" stroke="#000" stroke-width="1.50" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="128.0" cy="74.0" rx="36.0" ry="9.0" stroke="#000" stroke-width="1.50" fill="none"/>
+<rect x="86.0" y="100.0" width="12.0" height="12.0" stroke="#000" stroke-width="1.10" fill="#fff"/>
+<rect x="158.0" y="100.0" width="12.0" height="12.0" stroke="#000" stroke-width="1.10" fill="#fff"/>
+<line x1="92.0" y1="100.0" x2="86.0" y2="100.0" stroke="#000" stroke-width="1.30" fill="none"/>
+<line x1="92.0" y1="112.0" x2="86.0" y2="112.0" stroke="#000" stroke-width="1.30" fill="none"/>
+<line x1="164.0" y1="100.0" x2="170.0" y2="100.0" stroke="#000" stroke-width="1.30" fill="none"/>
+<line x1="164.0" y1="112.0" x2="170.0" y2="112.0" stroke="#000" stroke-width="1.30" fill="none"/>
+<text x="128.0" y="288.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="middle" fill="#000">杯体 (1)</text>
+<line x1="86.0" y1="106.0" x2="48.0" y2="90.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="86.0" cy="106.0" r="1.5" fill="#000"/>
+<rect x="39.8" y="79.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="48.0" y="90.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">11</text>
+<path d="M 268 108 L 268 266 Q 320 282 372 266 L 372 108" stroke="#000" stroke-width="1.60" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 268 108 Q 320 126 372 108" stroke="#000" stroke-width="1.40" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="268.0" y="102.0" width="12.0" height="10.0" stroke="#000" stroke-width="1.10" fill="#fff"/>
+<rect x="360.0" y="102.0" width="12.0" height="10.0" stroke="#000" stroke-width="1.10" fill="#fff"/>
+<path d="M 286.0 128.0 L 290.0 143.2 L 282.0 158.5 L 290.0 173.8 L 282.0 189.0 L 290.0 204.2 L 282.0 219.5 L 290.0 234.8 L 282.0 250.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 303.0 128.0 L 307.0 143.2 L 299.0 158.5 L 307.0 173.8 L 299.0 189.0 L 307.0 204.2 L 299.0 219.5 L 307.0 234.8 L 299.0 250.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 320.0 128.0 L 324.0 143.2 L 316.0 158.5 L 324.0 173.8 L 316.0 189.0 L 324.0 204.2 L 316.0 219.5 L 324.0 234.8 L 316.0 250.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 337.0 128.0 L 341.0 143.2 L 333.0 158.5 L 341.0 173.8 L 333.0 189.0 L 341.0 204.2 L 333.0 219.5 L 341.0 234.8 L 333.0 250.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 354.0 128.0 L 358.0 143.2 L 350.0 158.5 L 358.0 173.8 L 350.0 189.0 L 358.0 204.2 L 350.0 219.5 L 358.0 234.8 L 350.0 250.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="320.0" cy="274.0" rx="6.0" ry="3.0" stroke="#000" stroke-width="1.00" fill="none"/>
+<text x="320.0" y="300.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="middle" fill="#000">隔热套 (3)</text>
+<line x1="274.0" y1="107.0" x2="246.0" y2="82.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="274.0" cy="107.0" r="1.5" fill="#000"/>
+<rect x="237.8" y="71.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="246.0" y="82.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">31</text>
+<line x1="290.0" y1="200.0" x2="236.0" y2="208.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="290.0" cy="200.0" r="1.5" fill="#000"/>
+<rect x="227.8" y="197.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="236.0" y="208.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">32</text>
+<line x1="320.0" y1="274.0" x2="382.0" y2="300.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="320.0" cy="274.0" r="1.5" fill="#000"/>
+<rect x="373.8" y="289.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="382.0" y="300.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">33</text>
+<line x1="236.0" y1="178.0" x2="190.0" y2="178.0" stroke="#000" stroke-width="1.20" fill="none" stroke-dasharray="5,4"/>
+<path d="M 190.0,178.0 L 196.4,175.1 L 196.4,180.9 Z" stroke="#000" stroke-width="1.20" fill="#000" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="213.0" y="168.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="10" text-anchor="middle" fill="#000">套装</text>
+<ellipse cx="400.0" cy="62.0" rx="40.0" ry="30.0" stroke="#000" stroke-width="1.10" fill="none"/>
+<path d="M 374.0 44.0 L 377.0 48.5 L 371.0 53.0 L 377.0 57.5 L 371.0 62.0 L 377.0 66.5 L 371.0 71.0 L 377.0 75.5 L 371.0 80.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 391.3 44.0 L 394.3 48.5 L 388.3 53.0 L 394.3 57.5 L 388.3 62.0 L 394.3 66.5 L 388.3 71.0 L 394.3 75.5 L 388.3 80.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 408.7 44.0 L 411.7 48.5 L 405.7 53.0 L 411.7 57.5 L 405.7 62.0 L 411.7 66.5 L 405.7 71.0 L 411.7 75.5 L 405.7 80.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 426.0 44.0 L 429.0 48.5 L 423.0 53.0 L 429.0 57.5 L 423.0 62.0 L 429.0 66.5 L 423.0 71.0 L 429.0 75.5 L 423.0 80.0" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="356.0" y1="212.0" x2="366.0" y2="92.0" stroke="#000" stroke-width="0.80" fill="none" stroke-dasharray="3,3"/>
+<line x1="340.0" y1="140.0" x2="362.0" y2="92.0" stroke="#000" stroke-width="0.80" fill="none" stroke-dasharray="3,3"/>
+<text x="400.0" y="104.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="10" text-anchor="middle" fill="#000">凸纹局部放大</text>
+<text x="230.0" y="348.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">图 3</text></svg>

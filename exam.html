@@ -145,6 +145,7 @@ function render(){
       html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead"><span class="no">'+esc(q.no)+'</span>'
         +'<span class="pill">'+q.score+' 分</span></div>'
         +'<div class="qtext">'+esc(q.stem)+'</div>';
+      html+=figHtml(q,true);
       if(q.type==='choice'){
         html+='<div class="opts">';
         q.options.forEach(op=>{

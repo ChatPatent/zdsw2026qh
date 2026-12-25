@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" width="460" height="360"><rect width="460" height="360" fill="#fff"/><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="0.55"/></pattern><pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#000" stroke-width="0.5"/></pattern></defs>
+<path d="M 176 96 L 176 288 L 190 288 L 190 96 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 270 96 L 270 288 L 284 288 L 284 96 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 176 288 L 284 288 L 284 298 L 176 298 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 168 74 L 292 74 L 292 88 L 168 88 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 168 88 L 178 88 L 178 108 L 168 108 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 282 88 L 292 88 L 292 108 L 282 108 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 178.0 96.0 L 179.2 100.0 L 180.4 96.0 L 181.6 100.0 L 182.8 96.0 L 184.0 100.0 L 185.2 96.0 L 186.4 100.0 L 187.6 96.0 L 188.8 100.0 L 190.0 96.0" stroke="#000" stroke-width="0.90" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 270.0 96.0 L 271.2 100.0 L 272.4 96.0 L 273.6 100.0 L 274.8 96.0 L 276.0 100.0 L 277.2 96.0 L 278.4 100.0 L 279.6 96.0 L 280.8 100.0 L 282.0 96.0" stroke="#000" stroke-width="0.90" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 176 132 L 166 132 L 166 146 L 176 146" stroke="#000" stroke-width="1.30" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 284 132 L 294 132 L 294 146 L 284 146" stroke="#000" stroke-width="1.30" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 146 150 L 146 276 L 160 276 L 160 150 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch2)" stroke-linejoin="round"/>
+<path d="M 300 150 L 300 276 L 314 276 L 314 150 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch2)" stroke-linejoin="round"/>
+<path d="M 146 276 L 314 276 L 314 286 L 146 286 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch2)" stroke-linejoin="round"/>
+<rect x="160.0" y="134.0" width="10.0" height="12.0" stroke="#000" stroke-width="1.10" fill="#fff"/>
+<rect x="290.0" y="134.0" width="10.0" height="12.0" stroke="#000" stroke-width="1.10" fill="#fff"/>
+<line x1="146.0" y1="134.0" x2="160.0" y2="134.0" stroke="#000" stroke-width="1.10" fill="none"/>
+<line x1="146.0" y1="146.0" x2="160.0" y2="146.0" stroke="#000" stroke-width="1.10" fill="none"/>
+<line x1="300.0" y1="134.0" x2="314.0" y2="134.0" stroke="#000" stroke-width="1.10" fill="none"/>
+<line x1="300.0" y1="146.0" x2="314.0" y2="146.0" stroke="#000" stroke-width="1.10" fill="none"/>
+<path d="M 146 166 L 139 166 L 139 173 L 146 173" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 314 166 L 321 166 L 321 173 L 314 173" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 146 182 L 139 182 L 139 189 L 146 189" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 314 182 L 321 182 L 321 189 L 314 189" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 146 198 L 139 198 L 139 205 L 146 205" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 314 198 L 321 198 L 321 205 L 314 205" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 146 214 L 139 214 L 139 221 L 146 221" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 314 214 L 321 214 L 321 221 L 314 221" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 146 230 L 139 230 L 139 237 L 146 237" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 314 230 L 321 230 L 321 237 L 314 237" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 146 246 L 139 246 L 139 253 L 146 253" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 314 246 L 321 246 L 321 253 L 314 253" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 146 262 L 139 262 L 139 269 L 146 269" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 314 262 L 321 262 L 321 269 L 314 269" stroke="#000" stroke-width="1.00" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="216.0" y1="276.0" x2="216.0" y2="286.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<line x1="244.0" y1="276.0" x2="244.0" y2="286.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<rect x="160.0" y="152.0" width="16.0" height="118.0" stroke="#000" stroke-width="0.80" fill="none" stroke-dasharray="3,3"/>
+<line x1="230.0" y1="81.0" x2="118.0" y2="60.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="230.0" cy="81.0" r="1.5" fill="#000"/>
+<rect x="110.5" y="49.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="118.0" y="60.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">2</text>
+<line x1="183.0" y1="210.0" x2="96.0" y2="214.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="183.0" cy="210.0" r="1.5" fill="#000"/>
+<rect x="88.5" y="203.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="96.0" y="214.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">1</text>
+<line x1="153.0" y1="240.0" x2="92.0" y2="300.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="153.0" cy="240.0" r="1.5" fill="#000"/>
+<rect x="84.5" y="289.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="92.0" y="300.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">3</text>
+<line x1="168.0" y1="200.0" x2="230.0" y2="320.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="168.0" cy="200.0" r="1.5" fill="#000"/>
+<rect x="222.5" y="309.0" width="15.0" height="15.0" fill="#fff" stroke="none"/>
+<text x="230.0" y="320.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">4</text>
+<line x1="166.0" y1="139.0" x2="96.0" y2="128.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="166.0" cy="139.0" r="1.5" fill="#000"/>
+<rect x="87.8" y="117.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="96.0" y="128.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">11</text>
+<line x1="165.0" y1="140.0" x2="230.0" y2="116.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="165.0" cy="140.0" r="1.5" fill="#000"/>
+<rect x="221.8" y="105.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="230.0" y="116.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">31</text>
+<line x1="139.0" y1="198.0" x2="76.0" y2="186.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="139.0" cy="198.0" r="1.5" fill="#000"/>
+<rect x="67.8" y="175.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="76.0" y="186.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">32</text>
+<line x1="230.0" y1="286.0" x2="350.0" y2="306.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="230.0" cy="286.0" r="1.5" fill="#000"/>
+<rect x="341.8" y="295.0" width="16.4" height="15.0" fill="#fff" stroke="none"/>
+<text x="350.0" y="306.0" font-family="Arial, 'Times New Roman', serif" font-size="12" text-anchor="middle" fill="#000">33</text>
+<text x="230.0" y="34.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="10" text-anchor="middle" fill="#000">（纵向剖视图）</text>
+<text x="230.0" y="348.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">图 2</text></svg>

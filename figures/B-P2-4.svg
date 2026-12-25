@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" width="460" height="360"><rect width="460" height="360" fill="#fff"/><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="0.55"/></pattern><pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#000" stroke-width="0.5"/></pattern></defs>
+<text x="230.0" y="32.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="middle" fill="#000" font-weight="bold">（榨汁机可拆洗滤网组件）</text>
+<path d="M 92 90 L 92 280 L 112 280 L 112 90 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 348 90 L 348 280 L 368 280 L 368 90 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 92 280 L 368 280 L 368 292 L 92 292 Z" stroke="#000" stroke-width="1.30" fill="url(#hatch)" stroke-linejoin="round"/>
+<path d="M 112 116 L 134 116 L 134 140 L 112 140" stroke="#000" stroke-width="1.40" fill="#fff" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 348 116 L 326 116 L 326 140 L 348 140" stroke="#000" stroke-width="1.40" fill="#fff" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="124.0" y="112.0" width="12.0" height="30.0" stroke="#000" stroke-width="1.50" fill="#fff"/>
+<rect x="324.0" y="112.0" width="12.0" height="30.0" stroke="#000" stroke-width="1.50" fill="#fff"/>
+<line x1="136.0" y1="142.0" x2="136.0" y2="252.0" stroke="#000" stroke-width="1.50" fill="none"/>
+<line x1="324.0" y1="142.0" x2="324.0" y2="252.0" stroke="#000" stroke-width="1.50" fill="none"/>
+<path d="M 136 252 Q 230 272 324 252" stroke="#000" stroke-width="1.50" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="149.0" y1="156.0" x2="149.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="160.0" y1="156.0" x2="160.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="171.0" y1="156.0" x2="171.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="182.0" y1="156.0" x2="182.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="193.0" y1="156.0" x2="193.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="204.0" y1="156.0" x2="204.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="215.0" y1="156.0" x2="215.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="226.0" y1="156.0" x2="226.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="237.0" y1="156.0" x2="237.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="248.0" y1="156.0" x2="248.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="259.0" y1="156.0" x2="259.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="270.0" y1="156.0" x2="270.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="281.0" y1="156.0" x2="281.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="292.0" y1="156.0" x2="292.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="303.0" y1="156.0" x2="303.0" y2="240.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="138.0" y1="167.0" x2="322.0" y2="167.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="138.0" y1="178.0" x2="322.0" y2="178.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="138.0" y1="189.0" x2="322.0" y2="189.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="138.0" y1="200.0" x2="322.0" y2="200.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="138.0" y1="211.0" x2="322.0" y2="211.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="138.0" y1="222.0" x2="322.0" y2="222.0" stroke="#000" stroke-width="0.60" fill="none"/>
+<line x1="230.0" y1="208.0" x2="230.0" y2="62.0" stroke="#000" stroke-width="1.20" fill="none" stroke-dasharray="5,4"/>
+<path d="M 230.0,62.0 L 232.9,68.4 L 227.1,68.4 Z" stroke="#000" stroke-width="1.20" fill="#000" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="246.0" y="80.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="start" fill="#000">可拆洗</text>
+<line x1="102.0" y1="210.0" x2="56.0" y2="220.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="102.0" cy="210.0" r="1.5" fill="#000"/>
+<text x="62.0" y="224.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="start" fill="#000">机壳</text>
+<line x1="123.0" y1="128.0" x2="176.0" y2="64.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="123.0" cy="128.0" r="1.5" fill="#000"/>
+<text x="182.0" y="68.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="start" fill="#000">环形卡槽</text>
+<line x1="130.0" y1="127.0" x2="300.0" y2="186.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="130.0" cy="127.0" r="1.5" fill="#000"/>
+<text x="294.0" y="190.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="end" fill="#000">弹性卡环</text>
+<line x1="230.0" y1="200.0" x2="230.0" y2="312.0" stroke="#000" stroke-width="0.90" fill="none"/>
+<circle cx="230.0" cy="200.0" r="1.5" fill="#000"/>
+<text x="224.0" y="316.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="end" fill="#000">滤网</text>
+<text x="230.0" y="348.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">图 4</text>
+<text x="16.0" y="26.0" font-family="SimSun, '宋体', Songti SC, serif" font-size="11" text-anchor="start" fill="#000" font-weight="bold">对比文件 2（D2）</text></svg>

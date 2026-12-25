@@ -196,8 +196,8 @@ async function openReview(id){
       good:[],weak:[],auto_comment:'尚未自动阅卷',manual_comment:''};
     const cur=d.final_score!==undefined?d.final_score:d.score;
     html+='<div class="review-q"><h4>'+esc(q.no)+'　【'+q.score+' 分】　'+esc(q.id)+'</h4>'
-      +'<details><summary class="tiny" style="cursor:pointer">展开题干</summary><div class="ref">'+esc(q.stem)
-      +(q.options?q.options.map(o=>'\n'+o).join(''):'')+'</div></details>'
+      +'<details><summary class="tiny" style="cursor:pointer">展开题干与专利附图</summary><div class="ref">'+esc(q.stem)
+      +(q.options?q.options.map(o=>'\n'+o).join(''):'')+'</div>'+figHtml(q)+'</details>'
       +'<div class="tiny" style="margin-top:8px">学生答案：</div><div class="answer">'+esc(d.answer||'（未作答）')+'</div>'
       +'<details><summary class="tiny" style="cursor:pointer">参考答案与评分细则</summary>'
       +'<div class="ref">'+esc(q.answer_text)+'</div>'

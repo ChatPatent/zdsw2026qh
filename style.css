@@ -242,3 +242,28 @@ td.num{font-variant-numeric:tabular-nums}
 .savebar.saving .dot{background:var(--amber);box-shadow:0 0 0 3px rgba(217,139,11,.15)}
 .savebar.fail .dot{background:var(--red);box-shadow:0 0 0 3px rgba(224,72,72,.14)}
 @media(max-width:620px){.info-card{padding:24px 20px}.savebar{display:none}}
+
+/* ---------- 专利附图（实务题） ---------- */
+.figbox{margin:14px 0 10px;padding:14px 16px;border:1px solid var(--line);
+  border-radius:12px;background:#fbfcff}
+.figbox .fig-note{font-size:12.5px;color:var(--ink2);line-height:1.7;margin-bottom:12px}
+.fig-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;background:#fff;
+  padding:9px;text-align:center;box-shadow:var(--shadow2)}
+.fig img{width:100%;height:auto;display:block;cursor:zoom-in;border-radius:6px;background:#fff}
+.fig figcaption{font-size:11.5px;color:var(--ink2);line-height:1.55;margin-top:7px;text-align:left}
+.fig figcaption b{color:var(--brand-d)}
+.figbox .refnums{font-size:12px;color:var(--ink2);line-height:1.75;margin-top:11px;
+  padding-top:10px;border-top:1px dashed var(--line)}
+.figmask{position:fixed;inset:0;background:rgba(14,22,42,.78);z-index:120;display:grid;
+  place-items:center;padding:20px}
+.figlight{background:#fff;border-radius:14px;padding:16px;max-width:min(94vw,1020px);
+  max-height:94vh;overflow:auto;position:relative;text-align:center}
+.figlight img{width:100%;height:auto;display:block;background:#fff}
+.figlight .figclose{position:absolute;right:12px;top:10px;width:34px;height:34px;
+  border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;
+  line-height:1;color:var(--ink2);cursor:pointer}
+.figlight .cap{font-size:12.5px;color:var(--ink2);margin-top:10px}
+.review-q .figbox{margin:10px 0 4px;padding:10px}
+.review-q .fig-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:720px){.fig-grid,.review-q .fig-grid{grid-template-columns:1fr}}

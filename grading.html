@@ -21,7 +21,10 @@
 <body>
 <div class="topbar"><div class="in">
   <div class="brand"><div class="logo">专</div><div>阅卷入口<small>自动阅卷 · 人工阅卷 · 成绩明细 · 导出</small></div></div>
-  <span class="pill g" id="whoPill">教师端</span>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="pill g" id="whoPill">教师端</span>
+    <button class="btn ghost sm hidden" id="btnLogout">退出登录</button>
+  </div>
 </div></div>
 
 <div class="wrap">
@@ -77,15 +80,35 @@
 <div id="toast"></div>
 <script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
 <script>
-let TOKEN=sessionStorage.getItem('teacher_token')||'', ITEMS=[], BANK=null;
+let TOKEN=localStorage.getItem('teacher_token_v2')||'', ITEMS=[], BANK=null;
 const $=id=>document.getElementById(id);
 const tid=r=>r.id;
+const UIKEY='teacher_ui_v1';
+let UI={filtPaper:'',filtKey:'',expFmt:'zip-pdf',sel:[],lastReviewId:null};
 
+try{const u=JSON.parse(localStorage.getItem(UIKEY));if(u&&typeof u==='object')UI=Object.assign(UI,u);}catch(e){}
+function saveUI(){
+  UI.filtPaper=$('filtPaper').value;UI.filtKey=$('filtKey').value;UI.expFmt=$('expFmt').value;
+  UI.sel=[...document.querySelectorAll('.ck:checked')].map(c=>+c.value);
+  try{localStorage.setItem(UIKEY,JSON.stringify(UI));}catch(e){}
+}
+function restoreUI(){
+  $('filtPaper').value=UI.filtPaper||'';$('filtKey').value=UI.filtKey||'';
+  $('expFmt').value=UI.expFmt||'zip-pdf';
+}
+function applySel(){
+  const set=new Set(UI.sel||[]);
+  document.querySelectorAll('.ck').forEach(c=>{c.checked=set.has(+c.value);});
+  renderSel();
+}
+function closeReview(){
+  closeModal();UI.lastReviewId=null;saveUI();
+}
 function auth(){
   return api('/api/list'+qurl({token:TOKEN}));
 }
 async function load(){
-  const r=await auth();ITEMS=r.items||[];render();
+  const r=await auth();ITEMS=r.items||[];render();applySel();saveUI();
 }
 function filtered(){
   const p=$('filtPaper').value,k=($('filtKey').value||'').trim();
@@ -116,8 +139,8 @@ function render(){
   const cks=[...document.querySelectorAll('.ck')];
   $('selInfo').textContent='已选 '+cks.filter(c=>c.checked).length+' 份 · 当前显示 '+rows.length+' 份';
   $('chkAll').checked=cks.length>0&&cks.every(c=>c.checked);
-  $('chkAll').onchange=e=>{cks.forEach(c=>c.checked=e.target.checked);renderSel();};
-  cks.forEach(c=>c.onchange=renderSel);
+  $('chkAll').onchange=e=>{cks.forEach(c=>c.checked=e.target.checked);renderSel();saveUI();};
+  cks.forEach(c=>c.onchange=()=>{renderSel();saveUI();});
 }
 function renderSel(){
   const cks=[...document.querySelectorAll('.ck')];
@@ -164,7 +187,7 @@ async function openReview(id){
   let html='<div class="mhead"><div><b>答卷评阅 · '+esc(x.name)+'（'+esc(x.student_id)+'）</b>'
     +'<div class="tiny">'+esc(x.class_name)+' · '+esc(x.paper)+' 卷 · 参考总分 '+g.total+' / 100'
     +(preview?'（采分点参考评分，未落库）':'')+'</div></div>'
-    +'<button class="close" onclick="closeModal()">×</button></div><div class="mbody">';
+    +'<button class="close" onclick="closeReview()">×</button></div><div class="mbody">';
   if(preview)html+='<div class="good" style="margin-bottom:14px">尚未自动阅卷：下方为采分点参考评分与评阅过程，可直接修改分数进行人工阅卷；保存后即为人工阅卷结果。</div>';
   const details=g?g.details:[];
   const detailMap={};details.forEach(d=>detailMap[d.id]=d);
@@ -192,9 +215,11 @@ async function openReview(id){
   });
   html+='<div class="field" style="margin:14px 0"><label>备注（是否需人工确认该同学成绩）</label>'
     +'<input class="input" id="remarkInput" value="'+esc(g?(g.remark||''):'已人工阅卷确认')+'"></div>'
-    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">关闭</button>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" onclick="closeReview()">关闭</button>'
     +'<button class="btn green" id="btnSaveManual">保存人工阅卷结果</button></div></div>';
   openModal(html);
+  UI.lastReviewId=id;saveUI();
+  const mk=$('mask');if(mk)mk.addEventListener('click',e=>{if(e.target===mk)closeReview();});
   $('btnSaveManual').onclick=async()=>{
     const scores={};
     paper.questions.forEach(q=>{
@@ -202,7 +227,7 @@ async function openReview(id){
     });
     try{
       await post('/api/grade',{token:TOKEN,mode:'manual',id,scores,remark:$('remarkInput').value});
-      toast('人工阅卷结果已保存');closeModal();load();
+      toast('人工阅卷结果已保存');closeReview();load();
     }catch(e){toast('保存失败：'+e.message);}
   };
 }
@@ -211,25 +236,41 @@ function openReviewSafe(id){
   openReview(id).catch(function(e){toast('打开评阅失败：'+(e&&e.message||e),4500);});
 }
 
+function showMain(){
+  $('loginCard').classList.add('hidden');$('main').classList.remove('hidden');
+  $('btnLogout').classList.remove('hidden');
+}
+async function enterTeacher(resume){
+  showMain();restoreUI();await load();
+  if(resume&&UI.lastReviewId){toast('已恢复上次关闭前的阅卷状态');openReviewSafe(UI.lastReviewId);}
+  else if(resume)toast('已恢复上次登录状态');
+}
 (async function(){
   $('btnLogin').onclick=async()=>{
     TOKEN=$('fToken').value.trim();
     const er=$('loginErr');er.classList.add('hidden');
-    try{await auth();sessionStorage.setItem('teacher_token',TOKEN);
-      $('loginCard').classList.add('hidden');$('main').classList.remove('hidden');load();
-    }catch(e){toast(e.message);er.textContent='进入失败：'+e.message+'。请确认口令正确，并用带分享码的完整链接重新打开本页面。';er.classList.remove('hidden');}
+    try{await auth();localStorage.setItem('teacher_token_v2',TOKEN);enterTeacher(false);}
+    catch(e){toast(e.message);er.textContent='进入失败：'+e.message+'。请确认口令正确，并用带分享码的完整链接重新打开本页面。';er.classList.remove('hidden');}
   };
   $('fToken').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click();});
+  $('btnLogout').onclick=()=>{
+    localStorage.removeItem('teacher_token_v2');localStorage.removeItem(UIKEY);
+    TOKEN='';UI={filtPaper:'',filtKey:'',expFmt:'zip-pdf',sel:[],lastReviewId:null};
+    $('main').classList.add('hidden');$('btnLogout').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');$('fToken').value='';
+    toast('已退出登录，下次进入需重新输入口令');
+  };
   $('btnAutoAll').onclick=autoAll;
   $('btnRefresh').onclick=()=>load();
   $('btnExportBatch').onclick=()=>exportBatch(false);
   $('btnExportAll').onclick=()=>exportBatch(true);
   $('btnCsv').onclick=exportCsv;
-  $('filtPaper').onchange=render;
-  $('filtKey').oninput=render;
+  $('filtPaper').onchange=()=>{render();applySel();saveUI();};
+  $('filtKey').oninput=()=>{render();applySel();saveUI();};
+  $('expFmt').onchange=saveUI;
   if(TOKEN){
-    try{await auth();$('loginCard').classList.add('hidden');$('main').classList.remove('hidden');load();}
-    catch(e){sessionStorage.removeItem('teacher_token');}
+    try{await auth();enterTeacher(true);}
+    catch(e){localStorage.removeItem('teacher_token_v2');TOKEN='';}
   }
 })();
 </script>

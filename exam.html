@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23fff'%3E%E4%B8%93%3C/text%3E%3C/svg%3E">
-<title>答题入口 · 专利撰写与代理实务随堂测试</title>
+<title>答题入口 · 专利申请文书撰写期末测试系统</title>
 <script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
 <script>
 (function(){
@@ -20,8 +20,9 @@
 </head>
 <body>
 <div class="topbar"><div class="in">
-  <div class="brand"><div class="logo">专</div><div>答题入口<small>专利撰写与代理实务 · 随堂测试</small></div></div>
-  <div style="display:flex;align-items:center;gap:16px">
+  <div class="brand"><div class="logo">专</div><div>答题入口<small>专利申请文书撰写期末测试系统</small></div></div>
+  <div style="display:flex;align-items:center;gap:18px">
+    <div class="savebar" id="saveBar"><span class="dot"></span><span id="saveText">进度自动保存已开启</span></div>
     <div class="timer" id="timerBox"><b id="timer">90:00</b><span>剩余时间</span></div>
     <button class="btn ghost sm" id="btnSubmit" style="display:none">交卷</button>
   </div>
@@ -29,22 +30,28 @@
 
 <div class="wrap" style="max-width:920px">
   <!-- 基本信息 -->
-  <div id="loginCard" class="card center" style="margin-top:34px">
-    <h2 style="margin:0 0 4px">填写基本信息</h2>
-    <p class="muted" style="margin:0;font-size:13px">信息将随答卷一并提交，用于成绩明细列表，请准确填写。</p>
-    <div class="form-grid">
-      <div class="field"><label>姓名</label><input class="input" id="fName" placeholder="请输入姓名" autocomplete="off"></div>
-      <div class="field"><label>学号</label><input class="input" id="fSid" placeholder="请输入学号" autocomplete="off"></div>
-      <div class="field"><label>班级</label><input class="input" id="fClass" placeholder="如：知识产权 241 班" autocomplete="off"></div>
-      <div class="field"><label>卷别</label><select class="input" id="fPaper"><option value="A">A 卷</option><option value="B">B 卷</option></select></div>
+  <div id="loginCard" class="info-shell" style="margin-top:38px">
+    <div class="info-card">
+      <div class="info-step">STEP 01 · 基本信息</div>
+      <h2>填写基本信息</h2>
+      <p class="muted" style="margin:0 0 20px;font-size:13px">信息将随答卷一并提交，用于成绩明细列表，请准确填写。</p>
+      <div class="form-grid">
+        <div class="field"><label>姓名</label><input class="input" id="fName" placeholder="请输入姓名" autocomplete="off"></div>
+        <div class="field"><label>学号</label><input class="input" id="fSid" placeholder="请输入学号" autocomplete="off"></div>
+        <div class="field"><label>班级</label><input class="input" id="fClass" placeholder="如：知识产权 241 班" autocomplete="off"></div>
+        <div class="field lock-field"><label>卷别</label>
+          <select class="input" id="fPaper"><option value="A">A 卷</option><option value="B">B 卷</option></select>
+          <span class="lock-tag hidden" id="lockTag">已锁定</span></div>
+      </div>
+      <div class="info-note" style="margin-bottom:16px">
+        考试时长 90 分钟，满分 100 分（选择题 20 分、简答题 30 分、实务题 50 分）。<br>
+        倒计时自<b>首次进入答题界面起累计</b>，关闭网页期间仍持续消耗；作答进度随时自动保存，关闭后再次进入可恢复至关闭前状态。
+      </div>
+      <div class="idhint" id="idHint"></div>
+      <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
+      <p class="tiny" style="text-align:center;margin:12px 0 0">姓名、学号须与首次登记精确一致；班级如前后填写不一致，以最后一次填写（即交卷时）为准。</p>
+      <div id="loadErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
     </div>
-    <div style="background:var(--brand-l);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--brand-d);line-height:1.8">
-      考试时长 90 分钟，满分为 100 分（选择题 20 分、简答题 30 分、实务题 50 分）。<br>
-      倒计时结束后将<b>基于已填写内容自动交卷</b>；作答过程中草稿会自动保存在本机，刷新页面不会丢失。
-    </div>
-    <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
-    <p class="tiny" style="text-align:center;margin:12px 0 0">同一学号在同一卷别仅可提交一次，请确认无误后作答。</p>
-    <div id="loadErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
   </div>
 
   <!-- 答题区 -->
@@ -62,7 +69,7 @@
     <div id="questions"></div>
     <div class="card soft center" style="margin:22px 0 50px;text-align:center">
       <div style="font-weight:700;margin-bottom:6px">确认交卷？</div>
-      <p class="muted" style="font-size:13px;margin:0 0 14px">交卷后不可再修改；倒计时结束将自动基于已填写内容交卷。</p>
+      <p class="muted" style="font-size:13px;margin:0 0 14px">交卷后不可再修改；倒计时结束将自动基于已保存内容交卷。</p>
       <button class="btn primary" id="btnSubmit2" style="min-width:200px">提交答卷</button>
     </div>
   </div>
@@ -79,7 +86,9 @@
 <script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
 <script>
 let BANK=null, SESSION=null, TICK=null, START_TS=0;
-const KEY='patent_exam_session_v1';
+let LOCKED_PAPER=null, LOOKUP_TIMER=null, dirty=false, saving=false, saveTimer=null, lastSaved='';
+const KEY='patent_exam_identity_v2';
+const LOCAL='patent_exam_session_v1';
 const $=id=>document.getElementById(id);
 
 function fmtTime(ms){
@@ -87,17 +96,40 @@ function fmtTime(ms){
   const s=Math.floor(ms/1000), m=Math.floor(s/60), ss=s%60;
   return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');
 }
-function saveSession(){
-  if(SESSION) try{localStorage.setItem(KEY,JSON.stringify(SESSION));}catch(e){}
+function saveLocal(){if(SESSION)try{localStorage.setItem(LOCAL,JSON.stringify(SESSION));}catch(e){}}
+function answered(q,ans){return q.type==='choice'?!!ans:!!(ans&&String(ans).trim());}
+function draftBody(){
+  return {name:SESSION.info.name,student_id:SESSION.info.student_id,
+    class_name:SESSION.info.class_name,paper:SESSION.info.paper,answers:SESSION.answers};
 }
-function loadSession(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.info&&s.deadline)return s;}catch(e){}
-  return null;
+function setSave(state,txt){
+  const b=$('saveBar');b.className='savebar'+(state==='saving'?' saving':state==='fail'?' fail':'');
+  $('saveText').textContent=txt;
 }
-function answered(q,ans){
-  if(q.type==='choice')return !!ans;
-  return !!(ans&&String(ans).trim());
+function markDirty(){
+  saveLocal();dirty=true;setSave('saving','正在保存…');
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>pushDraft(),400);
 }
+async function pushDraft(){
+  if(!SESSION||saving)return;
+  clearTimeout(saveTimer);saving=true;
+  try{
+    const r=await post('/api/draft/save',draftBody());
+    if(r.deadline)SESSION.deadline=r.deadline;   // 以服务端绝对截止时间为准（累计计时）
+    saveLocal();dirty=false;lastSaved=r.saved_at;
+    setSave('ok','已自动保存 '+(lastSaved||''));
+  }catch(e){setSave('fail','云端保存失败 · 本地已保存，将自动重试');}
+  finally{saving=false;}
+}
+function flushDraft(){
+  if(!SESSION||!dirty)return;
+  try{fetch(wbUrl('/api/draft/save'),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(draftBody()),keepalive:true}).catch(()=>{});}catch(e){}
+}
+window.addEventListener('pagehide',flushDraft);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushDraft();});
+setInterval(()=>{if(SESSION&&dirty&&!saving)pushDraft();},5000);
+
 function render(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
   $('who').textContent=SESSION.info.name+'　·　'+SESSION.info.student_id+'　·　'+SESSION.info.class_name;
@@ -115,7 +147,7 @@ function render(){
         +'<div class="qtext">'+esc(q.stem)+'</div>';
       if(q.type==='choice'){
         html+='<div class="opts">';
-        q.options.forEach((op,i)=>{
+        q.options.forEach(op=>{
           const letter=op.trim().charAt(0);
           const on=v===letter?' on':'';
           html+='<label class="opt'+on+'"><input type="radio" name="q_'+q.id+'" value="'+letter+'"'+(v===letter?' checked':'')+'><span>'+esc(op)+'</span></label>';
@@ -130,15 +162,14 @@ function render(){
   $('questions').innerHTML=html;
   $('questions').querySelectorAll('input[type=radio]').forEach(el=>{
     el.addEventListener('change',()=>{
-      const qid=el.name.slice(2);
-      SESSION.answers[qid]=el.value;
+      SESSION.answers[el.name.slice(2)]=el.value;
       el.closest('.opts').querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));
       el.closest('.opt').classList.add('on');
-      saveSession();updateProgress();
+      markDirty();updateProgress();
     });
   });
   $('questions').querySelectorAll('textarea').forEach(el=>{
-    el.addEventListener('input',()=>{SESSION.answers[el.dataset.q]=el.value;saveSession();updateProgress();});
+    el.addEventListener('input',()=>{SESSION.answers[el.dataset.q]=el.value;markDirty();updateProgress();});
   });
   updateProgress();
 }
@@ -147,11 +178,10 @@ function updateProgress(){
   const n=p.questions.filter(q=>answered(q,SESSION.answers[q.id])).length;
   $('progText').textContent=n+' / '+p.questions.length;
   $('progBar').style.width=(n/p.questions.length*100)+'%';
-  p.questions.forEach(q=>{const el=$('st_'+q.id);if(el){el.textContent=answered(q,SESSION.answers[q.id])?'✓ 已作答':'未作答';}});
+  p.questions.forEach(q=>{const el=$('st_'+q.id);if(el)el.textContent=answered(q,SESSION.answers[q.id])?'✓ 已作答':'未作答';});
 }
 function startTimer(){
-  $('btnSubmit').style.display='';
-  clearInterval(TICK);
+  $('btnSubmit').style.display='';clearInterval(TICK);
   const tick=()=>{
     const left=SESSION.deadline-Date.now();
     $('timer').textContent=fmtTime(left);
@@ -160,53 +190,118 @@ function startTimer(){
   };
   tick();TICK=setInterval(tick,1000);
 }
-function enterExam(s){
-  SESSION=s;START_TS=Date.now();
+function enterExam(){
+  START_TS=Date.now();
   $('loginCard').classList.add('hidden');$('examArea').classList.remove('hidden');
   render();startTimer();window.scrollTo(0,0);
+  setSave('ok','进度自动保存已开启');
+}
+function showSubmitted(r){
+  $('loginCard').classList.add('hidden');$('examArea').classList.add('hidden');
+  $('doneCard').classList.remove('hidden');
+  $('doneMsg').innerHTML='该学号已于 '+esc(r.submitted_at||'')+' 提交 '+esc(r.paper||'')+' 卷答卷，无需重复作答。'
+    +'<br>答卷编号：'+(r.submit_id||'—');
 }
 async function submit(auto){
   clearInterval(TICK);TICK=null;
-  const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
+  if(!BANK){if(!await ensureBank())return;}
   const payload={name:SESSION.info.name,student_id:SESSION.info.student_id,
     class_name:SESSION.info.class_name,paper:SESSION.info.paper,
     answers:SESSION.answers,elapsed:Math.round((Date.now()-START_TS)/1000)};
   try{
     const r=await post('/api/submit',payload);
-    clearInterval(TICK);localStorage.removeItem(KEY);
+    clearInterval(TICK);dirty=false;
+    try{localStorage.removeItem(LOCAL);}catch(e){}
     $('examArea').classList.add('hidden');$('btnSubmit').style.display='none';
     $('doneCard').classList.remove('hidden');
-    $('doneMsg').innerHTML=(auto?'考试时间已到，系统已基于已填写内容自动交卷。':'你的答卷已成功提交。')+
-      '<br>提交时间：'+esc(r.submitted_at)+'　｜　卷别：'+esc(SESSION.info.paper)+' 卷　｜　答卷编号：'+r.id;
+    $('doneMsg').innerHTML=(auto?'考试时间已到，系统已基于已保存内容自动交卷。':'你的答卷已成功提交。')
+      +'<br>提交时间：'+esc(r.submitted_at)+'　｜　卷别：'+esc(SESSION.info.paper)+' 卷　｜　答卷编号：'+r.id
+      +'　｜　累计用时：'+Math.round((r.elapsed||0)/60)+' 分钟';
     window.scrollTo(0,0);
   }catch(e){
     toast('提交失败：'+e.message,5000);
-    if(!auto){startTimer();}else{TICK=setInterval(()=>{if(SESSION.deadline-Date.now()<=0){clearInterval(TICK);submit(true);}},3000);}
+    if(!auto)startTimer();
+    else TICK=setInterval(()=>{if(SESSION.deadline-Date.now()<=0){clearInterval(TICK);submit(true);}},3000);
   }
 }
-
-function showLoadErr(msg){
-  const el=$('loadErr');if(el){el.textContent=msg;el.classList.remove('hidden');}
-}
+function showLoadErr(msg){const el=$('loadErr');if(el){el.textContent=msg;el.classList.remove('hidden');}}
 async function ensureBank(){
   if(BANK)return true;
   try{BANK=await api('/api/papers');$('loadErr').classList.add('hidden');return true;}
-  catch(e){
-    showLoadErr('题库加载失败：'+e.message+'。请点击「开始答题」重试或刷新页面；若仍失败，请用带分享码的完整链接重新打开本页面。');
-    return false;
-  }
+  catch(e){showLoadErr('题库加载失败：'+e.message+'。请点击「开始答题」重试或刷新页面。');return false;}
 }
+function hint(kind,txt){const el=$('idHint');el.className='idhint '+kind;el.innerHTML=txt;}
+function hideHint(){$('idHint').className='idhint';$('idHint').innerHTML='';}
+function lockPaper(p){
+  const s=$('fPaper');s.value=p;s.disabled=true;s.classList.add('locked');
+  $('lockTag').classList.remove('hidden');LOCKED_PAPER=p;
+}
+function clearLock(){
+  const s=$('fPaper');s.disabled=false;s.classList.remove('locked');
+  $('lockTag').classList.add('hidden');LOCKED_PAPER=null;
+  $('btnStart').textContent='开始答题';
+}
+function enableStart(v){$('btnStart').disabled=!v;}
+async function checkIdentity(){
+  const name=$('fName').value.trim(),sid=$('fSid').value.trim();
+  if(!name||!sid){clearLock();hideHint();enableStart(true);return;}
+  try{
+    const r=await post('/api/draft/load',{name,student_id:sid});
+    // 防止异步返回时表单已被改动
+    if(name!==$('fName').value.trim()||sid!==$('fSid').value.trim())return;
+    if(r.name_mismatch){clearLock();hint('err','姓名与首次登记不一致，请核对后再进入。');enableStart(false);return;}
+    if(r.submitted){lockPaper(r.paper);hint('info','该学号已于 '+esc(r.submitted_at||'')+' 提交 '+esc(r.paper||'')+' 卷答卷，无需重复作答。');enableStart(false);return;}
+    if(r.exists&&r.draft){
+      lockPaper(r.draft.paper);
+      if(!$('fClass').value.trim())$('fClass').value=r.draft.class_name;
+      $('btnStart').textContent='继续答题（恢复上次进度）';
+      const left=Math.max(0,r.draft.deadline-Date.now());
+      hint('ok','检测到 <b>'+esc(r.draft.paper)+' 卷</b>作答记录：卷别已锁定，将恢复至关闭前的状态。'
+        +'<br>剩余考试时间 <b>'+fmtTime(left)+'</b>（自首次进入起累计，不因关闭网页重置）。');
+      enableStart(true);
+    }else{clearLock();hideHint();enableStart(true);}
+  }catch(e){hint('err','身份核验暂时不可用：'+esc(e.message)+'（可继续尝试进入）');enableStart(true);}
+}
+function onIdentityInput(){clearTimeout(LOOKUP_TIMER);LOOKUP_TIMER=setTimeout(checkIdentity,450);}
+
 (async function(){
   await ensureBank();
-  const s=loadSession();
-  if(s){if(!await ensureBank())return;toast('已恢复上次作答的草稿');enterExam(s);return;}
+  let ident=null;try{ident=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(ident&&ident.name&&ident.student_id){
+    $('fName').value=ident.name;$('fSid').value=ident.student_id;
+    try{const s=JSON.parse(localStorage.getItem(LOCAL));if(s&&s.info&&s.info.class_name)$('fClass').value=s.info.class_name;}catch(e){}
+    checkIdentity();
+  }
+  ['fName','fSid'].forEach(id=>{$(id).addEventListener('input',onIdentityInput);$(id).addEventListener('blur',checkIdentity);});
+
   $('btnStart').onclick=async()=>{
-    const info={name:$('fName').value.trim(),student_id:$('fSid').value.trim(),
-      class_name:$('fClass').value.trim(),paper:$('fPaper').value};
-    if(!info.name||!info.student_id||!info.class_name){toast('请完整填写姓名、学号、班级');return;}
+    const name=$('fName').value.trim(),sid=$('fSid').value.trim(),cls=$('fClass').value.trim();
+    if(!name||!sid||!cls){toast('请完整填写姓名、学号、班级');return;}
     if(!await ensureBank())return;
-    const sess={info,answers:{},deadline:Date.now()+90*60*1000};
-    saveSession();enterExam(sess);
+    enableStart(false);
+    try{
+      const r=await post('/api/draft/load',{name,student_id:sid});
+      if(r.name_mismatch){hint('err','姓名与首次登记不一致，请核对后再进入。');toast(r.error||'姓名不一致',4500);return;}
+      if(r.submitted){showSubmitted(r);return;}
+      let info,answers,deadline,classChanged=false;
+      if(r.exists&&r.draft){
+        const d=r.draft;
+        info={name,student_id:sid,class_name:cls,paper:d.paper};
+        answers=d.answers||{};deadline=d.deadline;
+        classChanged=(cls!==d.class_name);
+      }else{
+        const paper=$('fPaper').value;
+        const sv=await post('/api/draft/save',{name,student_id:sid,class_name:cls,paper,answers:{}});
+        info={name,student_id:sid,class_name:cls,paper};answers={};deadline=sv.deadline;
+      }
+      SESSION={info,answers,deadline};
+      saveLocal();
+      try{localStorage.setItem(KEY,JSON.stringify({name,student_id:sid}));}catch(e){}
+      enterExam();
+      if(classChanged)markDirty();      // 班级以最后一次填写为准
+      if(deadline<=Date.now())setTimeout(()=>submit(true),800);
+    }catch(e){toast('进入失败：'+e.message,5000);}
+    finally{enableStart(true);}
   };
   const go=auto=>{
     if(!SESSION)return;

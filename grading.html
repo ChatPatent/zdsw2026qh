@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23fff'%3E%E4%B8%93%3C/text%3E%3C/svg%3E">
 <title>阅卷入口 · 专利撰写与代理实务随堂测试</title>
 <script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
 <script>
@@ -107,7 +108,7 @@ function render(){
       +'<td>'+esc(x.paper)+' 卷</td><td class="num">'+(st['选择题']||0)+'</td><td class="num">'+(st['简答题']||0)
       +'</td><td class="num">'+(st['实务题']||0)+'</td><td class="total num"><b>'+(g?g.total:'—')+'</b></td>'
       +'<td>'+mode+'</td><td class="note">'+esc(remark)+'</td><td class="tiny">'+esc(x.submitted_at)+'</td>'
-      +'<td><button class="btn ghost sm" onclick="openReview('+x.id+')">评阅 / 人工补充</button> '
+      +'<td><button class="btn ghost sm" onclick="openReviewSafe('+x.id+')">评阅 / 人工补充</button> '
       +'<button class="btn ghost sm" onclick="exportOne('+x.id+',\'pdf\')">PDF</button> '
       +'<button class="btn ghost sm" onclick="exportOne('+x.id+',\'docx\')">Word</button> '
       +'<button class="btn danger sm" onclick="delOne('+x.id+')">删除</button></td></tr>';
@@ -156,7 +157,7 @@ function exportCsv(){
 
 async function openReview(id){
   const x=ITEMS.find(i=>i.id===id);if(!x)return;
-  if(!BANK)BANK=await api('/api/papers');
+  if(!BANK)BANK=await api('/api/bank_full'+qurl({token:TOKEN}));
   const paper=BANK.papers.find(p=>p.id===x.paper);
   let g=x.grade, preview=false;
   if(!g){const pv=await api('/api/preview'+qurl({token:TOKEN,id}));g=pv.grade;preview=true;}
@@ -204,6 +205,10 @@ async function openReview(id){
       toast('人工阅卷结果已保存');closeModal();load();
     }catch(e){toast('保存失败：'+e.message);}
   };
+}
+
+function openReviewSafe(id){
+  openReview(id).catch(function(e){toast('打开评阅失败：'+(e&&e.message||e),4500);});
 }
 
 (async function(){

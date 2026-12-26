@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23fff'%3E%E4%B8%93%3C/text%3E%3C/svg%3E">
-<title>答题入口 · 专利申请文书撰写期末测试系统</title>
+<title>答题入口 · 专利申请文书撰写（2026秋季学期）随堂测试</title>
 <script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
 <script>
 (function(){
@@ -20,8 +20,7 @@
 </head>
 <body>
 <div class="topbar"><div class="in">
-  <div class="brand"><div class="logo">专</div><div>答题入口<small>专利申请文书撰写期末测试系统</small></div></div>
-  <div style="display:flex;align-items:center;gap:18px">
+  <div style="display:flex;align-items:center;gap:18px;margin-left:auto">
     <div class="savebar" id="saveBar"><span class="dot"></span><span id="saveText">进度自动保存已开启</span></div>
     <div class="timer" id="timerBox"><b id="timer">90:00</b><span>剩余时间</span></div>
     <button class="btn ghost sm" id="btnSubmit" style="display:none">交卷</button>
@@ -32,9 +31,7 @@
   <!-- 基本信息 -->
   <div id="loginCard" class="info-shell" style="margin-top:38px">
     <div class="info-card">
-      <div class="info-step">STEP 01 · 基本信息</div>
       <h2>填写基本信息</h2>
-      <p class="muted" style="margin:0 0 20px;font-size:13px">信息将随答卷一并提交，用于成绩明细列表，请准确填写。</p>
       <div class="form-grid">
         <div class="field"><label>姓名</label><input class="input" id="fName" placeholder="请输入姓名" autocomplete="off"></div>
         <div class="field"><label>学号</label><input class="input" id="fSid" placeholder="请输入学号" autocomplete="off"></div>
@@ -49,23 +46,13 @@
       </div>
       <div class="idhint" id="idHint"></div>
       <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
-      <p class="tiny" style="text-align:center;margin:12px 0 0">姓名、学号须与首次登记精确一致；班级如前后填写不一致，以最后一次填写（即交卷时）为准。</p>
+      <p class="tiny" style="text-align:center;margin:12px 0 0">姓名、学号须与首次登记完全一致；卷别一经选定不可更改。</p>
       <div id="loadErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
     </div>
   </div>
 
   <!-- 答题区 -->
   <div id="examArea" class="hidden">
-    <div class="card soft" style="margin-top:24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-      <div style="flex:1;min-width:220px">
-        <div style="font-weight:700" id="who"></div>
-        <div class="tiny" id="paperName"></div>
-      </div>
-      <div style="flex:1;min-width:220px">
-        <div class="tiny" style="margin-bottom:5px">作答进度　<span id="progText">0 / 10</span></div>
-        <div class="progress"><i id="progBar" style="width:0%"></i></div>
-      </div>
-    </div>
     <div id="questions"></div>
     <div class="card soft center" style="margin:22px 0 50px;text-align:center">
       <div style="font-weight:700;margin-bottom:6px">确认交卷？</div>
@@ -87,6 +74,7 @@
 <script>
 let BANK=null, SESSION=null, TICK=null, START_TS=0;
 let LOCKED_PAPER=null, LOOKUP_TIMER=null, dirty=false, saving=false, saveTimer=null, lastSaved='';
+let ID_BLOCKED=false;   // 姓名/学号与首次登记不一致时锁定「开始答题」
 const KEY='patent_exam_identity_v2';
 const LOCAL='patent_exam_session_v1';
 const $=id=>document.getElementById(id);
@@ -132,8 +120,6 @@ setInterval(()=>{if(SESSION&&dirty&&!saving)pushDraft();},5000);
 
 function render(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
-  $('who').textContent=SESSION.info.name+'　·　'+SESSION.info.student_id+'　·　'+SESSION.info.class_name;
-  $('paperName').textContent=p.name+'　'+p.subtitle;
   const groups=[['choice','一、选择题（共 5 题，每题 4 分，共 20 分）'],
                 ['short','二、简答题（共 3 题，共 30 分）'],
                 ['practice','三、实务题（共 2 题，共 50 分）']];
@@ -176,9 +162,6 @@ function render(){
 }
 function updateProgress(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
-  const n=p.questions.filter(q=>answered(q,SESSION.answers[q.id])).length;
-  $('progText').textContent=n+' / '+p.questions.length;
-  $('progBar').style.width=(n/p.questions.length*100)+'%';
   p.questions.forEach(q=>{const el=$('st_'+q.id);if(el)el.textContent=answered(q,SESSION.answers[q.id])?'✓ 已作答':'未作答';});
 }
 function startTimer(){
@@ -242,15 +225,16 @@ function clearLock(){
   $('lockTag').classList.add('hidden');LOCKED_PAPER=null;
   $('btnStart').textContent='开始答题';
 }
-function enableStart(v){$('btnStart').disabled=!v;}
+function enableStart(v){$('btnStart').disabled=(!v||ID_BLOCKED);}
 async function checkIdentity(){
+  ID_BLOCKED=false;
   const name=$('fName').value.trim(),sid=$('fSid').value.trim();
   if(!name||!sid){clearLock();hideHint();enableStart(true);return;}
   try{
     const r=await post('/api/draft/load',{name,student_id:sid});
     // 防止异步返回时表单已被改动
     if(name!==$('fName').value.trim()||sid!==$('fSid').value.trim())return;
-    if(r.name_mismatch){clearLock();hint('err','姓名与首次登记不一致，请核对后再进入。');enableStart(false);return;}
+    if(r.name_mismatch){ID_BLOCKED=true;clearLock();hint('err','姓名与首次登记不一致，请核对后再进入。');enableStart(false);return;}
     if(r.submitted){lockPaper(r.paper);hint('info','该学号已于 '+esc(r.submitted_at||'')+' 提交 '+esc(r.paper||'')+' 卷答卷，无需重复作答。');enableStart(false);return;}
     if(r.exists&&r.draft){
       lockPaper(r.draft.paper);
@@ -282,7 +266,7 @@ function onIdentityInput(){clearTimeout(LOOKUP_TIMER);LOOKUP_TIMER=setTimeout(ch
     enableStart(false);
     try{
       const r=await post('/api/draft/load',{name,student_id:sid});
-      if(r.name_mismatch){hint('err','姓名与首次登记不一致，请核对后再进入。');toast(r.error||'姓名不一致',4500);return;}
+      if(r.name_mismatch){ID_BLOCKED=true;hint('err','姓名与首次登记不一致，请核对后再进入。');toast(r.error||'姓名不一致',4500);return;}
       if(r.submitted){showSubmitted(r);return;}
       let info,answers,deadline,classChanged=false;
       if(r.exists&&r.draft){

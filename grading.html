@@ -48,6 +48,10 @@
         <button class="btn green" id="btnAutoAll">⚡ 一键自动阅卷（全部）</button>
         <button class="btn ghost" id="btnRefresh">刷新</button>
         <div class="sep"></div>
+        <select class="input" id="expVer" style="width:160px">
+          <option value="teacher">教师用完整版</option>
+          <option value="college">学院提交版</option>
+        </select>
         <select class="input" id="expFmt" style="width:150px">
           <option value="zip-pdf">批量 PDF（ZIP）</option>
           <option value="zip-docx">批量 Word（ZIP）</option>
@@ -60,7 +64,8 @@
       <div class="toolbar" style="margin-top:0">
         <select class="input" id="filtPaper" style="width:130px"><option value="">全部卷别</option><option value="A">A 卷</option><option value="B">B 卷</option></select>
         <input class="input" id="filtKey" placeholder="按姓名 / 学号 / 班级筛选" style="width:220px">
-        <span class="tiny">提示：备注栏标注「★ 建议优先人工复核」的同学，可点击「评阅 / 人工补充」逐题确认。</span>
+        <span class="tiny">备注栏标注「★ 建议优先人工复核」的同学，可点击「评阅 / 人工补充」逐题确认。</span>
+        <span class="tiny">导出版本：<b>教师用完整版</b>含题干、评阅过程；<b>学院提交版</b>仅列参考答案与学生得分，可直接提交学院。</span>
       </div>
     </div>
 
@@ -84,17 +89,18 @@ let TOKEN=localStorage.getItem('teacher_token_v2')||'', ITEMS=[], BANK=null;
 const $=id=>document.getElementById(id);
 const tid=r=>r.id;
 const UIKEY='teacher_ui_v1';
-let UI={filtPaper:'',filtKey:'',expFmt:'zip-pdf',sel:[],lastReviewId:null};
+let UI={filtPaper:'',filtKey:'',expFmt:'zip-pdf',expVer:'teacher',sel:[],lastReviewId:null};
 
 try{const u=JSON.parse(localStorage.getItem(UIKEY));if(u&&typeof u==='object')UI=Object.assign(UI,u);}catch(e){}
 function saveUI(){
-  UI.filtPaper=$('filtPaper').value;UI.filtKey=$('filtKey').value;UI.expFmt=$('expFmt').value;
+  UI.filtPaper=$('filtPaper').value;UI.filtKey=$('filtKey').value;
+  UI.expFmt=$('expFmt').value;UI.expVer=$('expVer').value;
   UI.sel=[...document.querySelectorAll('.ck:checked')].map(c=>+c.value);
   try{localStorage.setItem(UIKEY,JSON.stringify(UI));}catch(e){}
 }
 function restoreUI(){
   $('filtPaper').value=UI.filtPaper||'';$('filtKey').value=UI.filtKey||'';
-  $('expFmt').value=UI.expFmt||'zip-pdf';
+  $('expFmt').value=UI.expFmt||'zip-pdf';$('expVer').value=UI.expVer||'teacher';
 }
 function applySel(){
   const set=new Set(UI.sel||[]);
@@ -132,8 +138,10 @@ function render(){
       +'</td><td class="num">'+(st['实务题']||0)+'</td><td class="total num"><b>'+(g?g.total:'—')+'</b></td>'
       +'<td>'+mode+'</td><td class="note">'+esc(remark)+'</td><td class="tiny">'+esc(x.submitted_at)+'</td>'
       +'<td><button class="btn ghost sm" onclick="openReviewSafe('+x.id+')">评阅 / 人工补充</button> '
-      +'<button class="btn ghost sm" onclick="exportOne('+x.id+',\'pdf\')">PDF</button> '
-      +'<button class="btn ghost sm" onclick="exportOne('+x.id+',\'docx\')">Word</button> '
+      +'<button class="btn ghost sm" title="教师用完整版" onclick="exportOne('+x.id+',\'pdf\',\'teacher\')">PDF</button> '
+      +'<button class="btn ghost sm" title="教师用完整版" onclick="exportOne('+x.id+',\'docx\',\'teacher\')">Word</button> '
+      +'<button class="btn ghost sm" title="学院提交版：仅参考答案与学生得分" onclick="exportOne('+x.id+',\'pdf\',\'college\')">学院PDF</button> '
+      +'<button class="btn ghost sm" title="学院提交版：仅参考答案与学生得分" onclick="exportOne('+x.id+',\'docx\',\'college\')">学院Word</button> '
       +'<button class="btn danger sm" onclick="delOne('+x.id+')">删除</button></td></tr>';
   }).join('');
   const cks=[...document.querySelectorAll('.ck')];
@@ -148,16 +156,17 @@ function renderSel(){
   $('chkAll').checked=cks.length>0&&cks.every(c=>c.checked);
 }
 function selected(){return [...document.querySelectorAll('.ck:checked')].map(c=>+c.value);}
-function exportOne(id,fmt){
-  const u=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:id});
-  window.location.href=u;toast('正在生成'+ (fmt==='pdf'?'PDF':'Word') +'…');
+function exportOne(id,fmt,ver){
+  const v=ver||'teacher';
+  const u=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:id,version:v});
+  window.location.href=u;toast('正在生成'+(v==='college'?'学院提交版':'教师用完整版')+(fmt==='pdf'?' PDF':' Word')+'…');
 }
 function exportBatch(all){
   const ids=all?filtered().map(x=>x.id):selected();
   if(!ids.length){toast('请先勾选要导出的答卷');return;}
-  const fmt=$('expFmt').value;
-  window.location.href=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:ids.join(',')});
-  toast('正在批量生成 '+ids.length+' 份报告，请稍候…',4000);
+  const fmt=$('expFmt').value, v=$('expVer').value||'teacher';
+  window.location.href=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:ids.join(','),version:v});
+  toast('正在批量生成 '+ids.length+' 份'+(v==='college'?'学院提交版':'教师用完整版')+'报告，请稍候…',4000);
 }
 async function delOne(id){
   if(!confirm('确定删除该答卷？此操作不可恢复。'))return;
@@ -255,7 +264,7 @@ async function enterTeacher(resume){
   $('fToken').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click();});
   $('btnLogout').onclick=()=>{
     localStorage.removeItem('teacher_token_v2');localStorage.removeItem(UIKEY);
-    TOKEN='';UI={filtPaper:'',filtKey:'',expFmt:'zip-pdf',sel:[],lastReviewId:null};
+    TOKEN='';UI={filtPaper:'',filtKey:'',expFmt:'zip-pdf',expVer:'teacher',sel:[],lastReviewId:null};
     $('main').classList.add('hidden');$('btnLogout').classList.add('hidden');
     $('loginCard').classList.remove('hidden');$('fToken').value='';
     toast('已退出登录，下次进入需重新输入口令');
@@ -268,6 +277,7 @@ async function enterTeacher(resume){
   $('filtPaper').onchange=()=>{render();applySel();saveUI();};
   $('filtKey').oninput=()=>{render();applySel();saveUI();};
   $('expFmt').onchange=saveUI;
+  $('expVer').onchange=saveUI;
   if(TOKEN){
     try{await auth();enterTeacher(true);}
     catch(e){localStorage.removeItem('teacher_token_v2');TOKEN='';}

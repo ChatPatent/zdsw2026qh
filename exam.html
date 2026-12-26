@@ -35,7 +35,7 @@
       <div class="form-grid">
         <div class="field"><label>姓名</label><input class="input" id="fName" placeholder="请输入姓名" autocomplete="off"></div>
         <div class="field"><label>学号</label><input class="input" id="fSid" placeholder="请输入学号" autocomplete="off"></div>
-        <div class="field"><label>班级</label><input class="input" id="fClass" placeholder="如：知识产权 241 班" autocomplete="off"></div>
+        <div class="field"><label>班级</label><input class="input" id="fClass" placeholder="按教学班点名册自动带入" autocomplete="off"></div>
         <div class="field lock-field"><label>卷别</label>
           <select class="input" id="fPaper"><option value="A">A 卷</option><option value="B">B 卷</option></select>
           <span class="lock-tag hidden" id="lockTag">已锁定</span></div>
@@ -46,7 +46,7 @@
       </div>
       <div class="idhint" id="idHint"></div>
       <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
-      <p class="tiny" style="text-align:center;margin:12px 0 0">姓名、学号须与首次登记完全一致；卷别一经选定不可更改。</p>
+      <p class="tiny" style="text-align:center;margin:12px 0 0">姓名、学号须与教学班点名册准确对应；同一学号仅允许在一个 IP 地址登录；卷别一经选定不可更改。</p>
       <div id="loadErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
     </div>
   </div>
@@ -69,15 +69,70 @@
     <a class="btn ghost" href="index.html" style="margin-top:10px">返回首页</a>
   </div>
 </div>
+<div id="ipLock" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.82);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:28px 30px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+    <div style="font-size:20px;font-weight:700;color:#b02020;margin-bottom:12px">已禁止继续答题</div>
+    <div style="font-size:14px;line-height:1.9;color:#334155">
+      检测到<b>两次登录的IP地址不同</b>，系统已按考试纪律暂停本次作答。<br>
+      首次登录 IP：<b id="ipFirst">—</b><br>
+      本次登录 IP：<b id="ipNow">—</b><br>
+      若确因校园网切换导致 IP 变化，请由任课教师<b>在本机</b>输入密码确认后继续答题。
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px">
+      <input class="input" id="ipToken" type="password" placeholder="教师密码" style="flex:1" autocomplete="off">
+      <button class="btn primary" id="btnIpUnlock">教师确认解锁</button>
+    </div>
+    <div id="ipErr" style="margin-top:10px;color:#b02020;font-size:13px;line-height:1.6"></div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
 <script>
 let BANK=null, SESSION=null, TICK=null, START_TS=0;
 let LOCKED_PAPER=null, LOOKUP_TIMER=null, dirty=false, saving=false, saveTimer=null, lastSaved='';
 let ID_BLOCKED=false;   // 姓名/学号与首次登记不一致时锁定「开始答题」
+let IP_BLOCKED=false;   // 两次登录 IP 不同，须教师口令解锁
 const KEY='patent_exam_identity_v2';
 const LOCAL='patent_exam_session_v1';
 const $=id=>document.getElementById(id);
+
+/* 点名册白名单 + 单 IP 绑定的前端守卫（服务端同样硬校验，不可绕过） */
+function showIPLock(r){
+  IP_BLOCKED=true;ID_BLOCKED=true;
+  $('ipFirst').textContent=r.first_ip||'—';
+  $('ipNow').textContent=r.current_ip||'—';
+  $('ipErr').textContent='';$('ipToken').value='';
+  $('ipLock').style.display='flex';
+  enableStart(false);
+}
+function hideIPLock(){
+  IP_BLOCKED=false;ID_BLOCKED=false;
+  $('ipLock').style.display='none';
+  enableStart(true);
+}
+function guard(r){
+  if(r&&r.ip_mismatch){showIPLock(r);return true;}
+  if(r&&r.roster_error){ID_BLOCKED=true;hint('err',esc(r.error));enableStart(false);return true;}
+  return false;
+}
+function applyRoster(r){
+  if(r&&r.roster_class){
+    $('fClass').value=r.roster_class;
+    $('fClass').readOnly=true;$('fClass').style.background='#f1f5f9';
+  }
+}
+async function unlockIP(){
+  const name=$('fName').value.trim(),sid=$('fSid').value.trim(),token=$('ipToken').value.trim();
+  if(!token){$('ipErr').textContent='请输入教师密码';return;}
+  $('ipErr').textContent='正在核验教师密码…';
+  try{
+    await post('/api/ip/unlock',{name,student_id:sid,token});
+    hideIPLock();toast('已解锁，可继续答题');
+    if(SESSION&&SESSION.deadline<=Date.now())setTimeout(()=>submit(true),600);
+    else if(SESSION)startTimer();
+    else checkIdentity();
+  }catch(e){$('ipErr').textContent='解锁失败：'+e.message;}
+}
 
 function fmtTime(ms){
   if(ms<0)ms=0;
@@ -103,6 +158,7 @@ async function pushDraft(){
   clearTimeout(saveTimer);saving=true;
   try{
     const r=await post('/api/draft/save',draftBody());
+    if(guard(r))return;
     if(r.deadline)SESSION.deadline=r.deadline;   // 以服务端绝对截止时间为准（累计计时）
     saveLocal();dirty=false;lastSaved=r.saved_at;
     setSave('ok','已自动保存 '+(lastSaved||''));
@@ -194,6 +250,7 @@ async function submit(auto){
     answers:SESSION.answers,elapsed:Math.round((Date.now()-START_TS)/1000)};
   try{
     const r=await post('/api/submit',payload);
+    if(guard(r))return;
     clearInterval(TICK);dirty=false;
     try{localStorage.removeItem(LOCAL);}catch(e){}
     $('examArea').classList.add('hidden');$('btnSubmit').style.display='none';
@@ -227,6 +284,7 @@ function clearLock(){
 }
 function enableStart(v){$('btnStart').disabled=(!v||ID_BLOCKED);}
 async function checkIdentity(){
+  if(IP_BLOCKED)return;
   ID_BLOCKED=false;
   const name=$('fName').value.trim(),sid=$('fSid').value.trim();
   if(!name||!sid){clearLock();hideHint();enableStart(true);return;}
@@ -234,6 +292,8 @@ async function checkIdentity(){
     const r=await post('/api/draft/load',{name,student_id:sid});
     // 防止异步返回时表单已被改动
     if(name!==$('fName').value.trim()||sid!==$('fSid').value.trim())return;
+    if(guard(r))return;
+    applyRoster(r);
     if(r.name_mismatch){ID_BLOCKED=true;clearLock();hint('err','姓名与首次登记不一致，请核对后再进入。');enableStart(false);return;}
     if(r.submitted){lockPaper(r.paper);hint('info','该学号已于 '+esc(r.submitted_at||'')+' 提交 '+esc(r.paper||'')+' 卷答卷，无需重复作答。');enableStart(false);return;}
     if(r.exists&&r.draft){
@@ -245,7 +305,7 @@ async function checkIdentity(){
         +'<br>剩余考试时间 <b>'+fmtTime(left)+'</b>（自首次进入起累计，不因关闭网页重置）。');
       enableStart(true);
     }else{clearLock();hideHint();enableStart(true);}
-  }catch(e){hint('err','身份核验暂时不可用：'+esc(e.message)+'（可继续尝试进入）');enableStart(true);}
+  }catch(e){if(!IP_BLOCKED){hint('err','身份核验暂时不可用：'+esc(e.message)+'（可继续尝试进入）');enableStart(true);}}
 }
 function onIdentityInput(){clearTimeout(LOOKUP_TIMER);LOOKUP_TIMER=setTimeout(checkIdentity,450);}
 
@@ -266,6 +326,8 @@ function onIdentityInput(){clearTimeout(LOOKUP_TIMER);LOOKUP_TIMER=setTimeout(ch
     enableStart(false);
     try{
       const r=await post('/api/draft/load',{name,student_id:sid});
+      if(guard(r))return;
+      applyRoster(r);
       if(r.name_mismatch){ID_BLOCKED=true;hint('err','姓名与首次登记不一致，请核对后再进入。');toast(r.error||'姓名不一致',4500);return;}
       if(r.submitted){showSubmitted(r);return;}
       let info,answers,deadline,classChanged=false;
@@ -277,6 +339,7 @@ function onIdentityInput(){clearTimeout(LOOKUP_TIMER);LOOKUP_TIMER=setTimeout(ch
       }else{
         const paper=$('fPaper').value;
         const sv=await post('/api/draft/save',{name,student_id:sid,class_name:cls,paper,answers:{}});
+        if(guard(sv))return;
         info={name,student_id:sid,class_name:cls,paper};answers={};deadline=sv.deadline;
       }
       SESSION={info,answers,deadline};
@@ -286,8 +349,10 @@ function onIdentityInput(){clearTimeout(LOOKUP_TIMER);LOOKUP_TIMER=setTimeout(ch
       if(classChanged)markDirty();      // 班级以最后一次填写为准
       if(deadline<=Date.now())setTimeout(()=>submit(true),800);
     }catch(e){toast('进入失败：'+e.message,5000);}
-    finally{enableStart(true);}
+    finally{enableStart(!IP_BLOCKED);}
   };
+  $('btnIpUnlock').onclick=unlockIP;
+  $('ipToken').addEventListener('keydown',e=>{if(e.key==='Enter')unlockIP();});
   const go=auto=>{
     if(!SESSION)return;
     const p=BANK.papers.find(x=>x.id===SESSION.info.paper);

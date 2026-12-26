@@ -176,15 +176,15 @@ setInterval(()=>{if(SESSION&&dirty&&!saving)pushDraft();},5000);
 
 function render(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
-  const groups=[['choice','一、选择题（共 5 题，每题 4 分，共 20 分）'],
-                ['short','二、简答题（共 3 题，共 30 分）'],
-                ['practice','三、实务题（共 2 题，共 50 分）']];
+  const groups=[['choice','选择题（共 5 题，每题 4 分，共 20 分）'],
+                ['short','简答题（共 3 题，共 30 分）'],
+                ['practice','实务题（共 2 题，共 50 分）']];
   let html='';
   groups.forEach(([t,title])=>{
     html+='<div class="sec-title"><div class="bar"></div><h2>'+title+'</h2></div>';
     p.questions.filter(q=>q.type===t).forEach(q=>{
       const v=SESSION.answers[q.id]||'';
-      html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead"><span class="no">'+esc(q.no)+'</span>'
+      html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead">'
         +'<span class="pill">'+q.score+' 分</span></div>'
         +'<div class="qtext">'+esc(q.stem)+'</div>';
       html+=figHtml(q);
@@ -199,7 +199,7 @@ function render(){
       }else{
         html+='<textarea class="input" rows="'+(q.type==='practice'?10:6)+'" placeholder="请在此作答，建议按任务小问分点作答并写明理由与依据…" data-q="'+q.id+'">'+esc(v)+'</textarea>';
       }
-      html+='<div class="qmeta"><span class="tiny">'+esc(q.id)+'</span><span class="tiny" id="st_'+q.id+'"></span></div></div>';
+      html+='<div class="qmeta"><span class="tiny" id="st_'+q.id+'"></span></div></div>';
     });
   });
   $('questions').innerHTML=html;

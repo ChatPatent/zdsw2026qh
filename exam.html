@@ -41,7 +41,7 @@
           <span class="lock-tag hidden" id="lockTag">已锁定</span></div>
       </div>
       <div class="info-note" style="margin-bottom:16px">
-        考试时长 90 分钟，满分 100 分（选择题 20 分、简答题 30 分、实务题 50 分）。<br>
+        考试时长 90 分钟，满分 100 分（单项选择题 10 分、简答题 30 分、实务题 60 分）。<br>
         倒计时自<b>首次进入答题界面起累计</b>，关闭网页期间仍持续消耗；作答进度随时自动保存，关闭后再次进入可恢复至关闭前状态。
       </div>
       <div class="idhint" id="idHint"></div>
@@ -94,7 +94,7 @@
 <div id="toast"></div>
 <script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
 <script>
-let BANK=null, SESSION=null, TICK=null, START_TS=0;
+let BANK=null, SESSION=null, TICK=null, START_TS=0, CURRENT_Q='', CLIENT_EPOCH=0;
 let LOCKED_PAPER=null, LOOKUP_TIMER=null, dirty=false, saving=false, saveTimer=null, lastSaved='';
 let ID_BLOCKED=false;   // 姓名/学号与首次登记不一致时锁定「开始答题」
 let IP_BLOCKED=false;   // 两次登录 IP 不同，须教师口令解锁
@@ -149,7 +149,8 @@ function saveLocal(){if(SESSION)try{localStorage.setItem(LOCAL,JSON.stringify(SE
 function answered(q,ans){return q.type==='choice'?!!ans:!!(ans&&String(ans).trim());}
 function draftBody(){
   return {name:SESSION.info.name,student_id:SESSION.info.student_id,
-    class_name:SESSION.info.class_name,paper:SESSION.info.paper,answers:SESSION.answers};
+    class_name:SESSION.info.class_name,paper:SESSION.info.paper,answers:SESSION.answers,
+    current_q:CURRENT_Q,client_epoch:CLIENT_EPOCH};
 }
 function setSave(state,txt){
   const b=$('saveBar');b.className='savebar'+(state==='saving'?' saving':state==='fail'?' fail':'');
@@ -165,6 +166,7 @@ async function pushDraft(){
   try{
     const r=await post('/api/draft/save',draftBody());
     if(guard(r))return;
+    if(r.reset){handleReset();return;}
     if(r.deadline)SESSION.deadline=r.deadline;   // 以服务端绝对截止时间为准（累计计时）
     saveLocal();dirty=false;lastSaved=r.saved_at;
     setSave('ok','已自动保存 '+(lastSaved||''));
@@ -183,9 +185,9 @@ setInterval(()=>{if(SESSION&&dirty&&!saving)pushDraft();},5000);
 function render(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
   const qidx={};p.questions.forEach((q,i)=>qidx[q.id]=i+1);
-  const groups=[['choice','一、选择题（共 5 题，每题 4 分，共 20 分）'],
-                ['short','二、简答题（共 3 题，共 30 分）'],
-                ['practice','三、实务题（共 2 题，共 50 分）']];
+  const groups=[['choice','一、单项选择题（共 5 题，每题 2 分，共 10 分）'],
+                ['short','二、简答题（共 3 题，每题 10 分，共 30 分）'],
+                ['practice','三、实务题（共 2 题，共 60 分）']];
   let html='';
   groups.forEach(([t,title])=>{
     html+='<div class="sec-title"><div class="bar"></div><h2>'+title+'</h2></div>';
@@ -193,7 +195,8 @@ function render(){
       const v=SESSION.answers[q.id]||'';
       html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead"><span class="no">'+qidx[q.id]+'、</span>'
         +'<span class="pill">'+q.score+' 分</span></div>'
-        +'<div class="qtext">'+esc(q.stem)+'</div>';
+        +'<div class="qtext">'+esc(q.stem)+'</div>'
+      +(q.sub_note?'<div class="qnote">'+esc(q.sub_note)+'</div>':'');
       html+=figHtml(q);
       if(q.type==='choice'){
         html+='<div class="opts">';
@@ -212,14 +215,14 @@ function render(){
   $('questions').innerHTML=html;
   $('questions').querySelectorAll('input[type=radio]').forEach(el=>{
     el.addEventListener('change',()=>{
-      SESSION.answers[el.name.slice(2)]=el.value;
+      CURRENT_Q=el.name.slice(2);SESSION.answers[CURRENT_Q]=el.value;
       el.closest('.opts').querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));
       el.closest('.opt').classList.add('on');
       markDirty();updateProgress();
     });
   });
   $('questions').querySelectorAll('textarea').forEach(el=>{
-    el.addEventListener('input',()=>{SESSION.answers[el.dataset.q]=el.value;markDirty();updateProgress();});
+    el.addEventListener('input',()=>{CURRENT_Q=el.dataset.q;SESSION.answers[CURRENT_Q]=el.value;markDirty();updateProgress();});
   });
   renderAnswerNav(p);
   updateProgress();
@@ -231,6 +234,7 @@ function renderAnswerNav(p){
 }
 function jumpTo(qid){
   const el=document.querySelector('.qcard[data-id="'+qid+'"]');if(!el)return;
+  CURRENT_Q=qid;if(SESSION)markDirty();
   document.querySelectorAll('.qcard.jump').forEach(x=>x.classList.remove('jump'));
   document.querySelectorAll('#ansGrid button.cur').forEach(x=>x.classList.remove('cur'));
   el.classList.add('jump');
@@ -248,6 +252,15 @@ function updateProgress(){
   });
   if($('ansCount'))$('ansCount').textContent='已作答 '+n+' / '+p.questions.length;
 }
+function handleReset(){
+  dirty=false;clearInterval(TICK);TICK=null;SESSION=null;CURRENT_Q='';CLIENT_EPOCH=0;
+  try{localStorage.removeItem(LOCAL);}catch(e){}
+  $('examArea').classList.add('hidden');$('btnSubmit').style.display='none';
+  $('loginCard').classList.remove('hidden');
+  clearLock();hideHint();
+  toast('教师已重置你的答题进度，请重新进入答题系统。',6000);
+  checkIdentity();
+}
 function startTimer(){
   $('btnSubmit').style.display='';clearInterval(TICK);
   const tick=()=>{
@@ -259,7 +272,7 @@ function startTimer(){
   tick();TICK=setInterval(tick,1000);
 }
 function enterExam(){
-  START_TS=Date.now();
+  START_TS=Date.now();CLIENT_EPOCH=SESSION.deadline-90*60*1000;
   $('loginCard').classList.add('hidden');$('examArea').classList.remove('hidden');
   render();startTimer();window.scrollTo(0,0);
   setSave('ok','进度自动保存已开启');
@@ -275,7 +288,8 @@ async function submit(auto){
   if(!BANK){if(!await ensureBank())return;}
   const payload={name:SESSION.info.name,student_id:SESSION.info.student_id,
     class_name:SESSION.info.class_name,paper:SESSION.info.paper,
-    answers:SESSION.answers,elapsed:Math.round((Date.now()-START_TS)/1000)};
+    answers:SESSION.answers,elapsed:Math.round((Date.now()-START_TS)/1000),
+    client_epoch:CLIENT_EPOCH};
   try{
     const r=await post('/api/submit',payload);
     if(guard(r))return;
@@ -288,6 +302,7 @@ async function submit(auto){
       +'　｜　累计用时：'+Math.round((r.elapsed||0)/60)+' 分钟';
     window.scrollTo(0,0);
   }catch(e){
+    if(String(e.message).indexOf('重置')>=0){handleReset();return;}
     toast('提交失败：'+e.message,5000);
     if(!auto)startTimer();
     else TICK=setInterval(()=>{if(SESSION.deadline-Date.now()<=0){clearInterval(TICK);submit(true);}},3000);

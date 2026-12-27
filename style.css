@@ -286,3 +286,10 @@ td.num{font-variant-numeric:tabular-nums}
 .qcard{scroll-margin-top:86px}
 td.ops-cell{white-space:normal;min-width:236px}
 .ops{width:236px;max-width:236px}
+
+/* ---------- 题干后的小字作答提示 ---------- */
+.qnote{font-size:12px;line-height:1.7;color:#2b5cff;background:#f2f6ff;
+  border-left:3px solid #7aa0ff;border-radius:0 8px 8px 0;padding:7px 10px;margin:8px 0 4px}
+/* ---------- 系统管理 ---------- */
+.admin-warn{background:#fff6f6;border:1px solid #f6d5d5;color:#8a3535;
+  border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.8}

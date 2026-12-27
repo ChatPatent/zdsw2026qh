@@ -76,7 +76,7 @@
       <table id="tbl">
         <thead><tr>
           <th><input type="checkbox" id="chkAll"></th><th>姓名</th><th>学号</th><th>班级</th><th>卷别</th>
-          <th>选择题<br>/20</th><th>简答题<br>/30</th><th>实务题<br>/50</th><th>总成绩<br>/100</th>
+          <th>单项选择题<br>/10</th><th>简答题<br>/30</th><th>实务题<br>/60</th><th>总成绩<br>/100</th>
           <th>阅卷方式</th><th>备注（是否需人工确认）</th><th>提交时间</th><th>操作</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
@@ -204,7 +204,7 @@ async function autoAll(){
   toast('已自动阅卷 '+r.count+' 份');load();
 }
 function exportCsv(){
-  const head=['姓名','学号','班级','卷别','选择题/20','简答题/30','实务题/50','总成绩/100','阅卷方式','备注','提交时间'];
+  const head=['姓名','学号','班级','卷别','单项选择题/10','简答题/30','实务题/60','总成绩/100','阅卷方式','备注','提交时间'];
   const rows=filtered().map(x=>{const g=x.grade,st=g?g.subtotals:{'选择题':0,'简答题':0,'实务题':0};
     return [x.name,x.student_id,x.class_name,x.paper+'卷',st['选择题']||0,st['简答题']||0,st['实务题']||0,
       g?g.total:'',g?(x.manual?'人工阅卷':'自动阅卷'):'未阅卷',g?(g.remark||''):'待自动阅卷',x.submitted_at];});
@@ -231,7 +231,7 @@ async function openReview(id){
       good:[],weak:[],auto_comment:'尚未自动阅卷',manual_comment:''};
     const cur=d.final_score!==undefined?d.final_score:d.score;
     html+='<div class="review-q"><h4>'+(i+1)+'、　【'+q.score+' 分】</h4>'
-      +'<details><summary class="tiny" style="cursor:pointer">展开题干与专利附图</summary><div class="ref">'+esc(q.stem)
+      +'<details><summary class="tiny" style="cursor:pointer">展开题干与专利附图</summary><div class="ref">'+esc(q.stem)+(q.sub_note?'<div class="qnote">'+esc(q.sub_note)+'</div>':'')
       +(q.options?q.options.map(o=>'\n'+o).join(''):'')+'</div>'+figHtml(q)+'</details>'
       +'<div class="tiny" style="margin-top:8px">学生答案：</div><div class="answer">'+esc(d.answer||'（未作答）')+'</div>'
       +'<details><summary class="tiny" style="cursor:pointer">参考答案与评分细则</summary>'

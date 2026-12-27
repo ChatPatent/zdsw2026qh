@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23fff'%3E%E4%B8%93%3C/text%3E%3C/svg%3E">
+<title>系统管理 · 专利申请文书撰写随堂测试</title>
+<script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
+<script>
+(function(){
+  var cfg=window.WB_CONFIG||{}, sc=cfg.sharecode||'';
+  if(!sc){try{sc=new URLSearchParams(location.search).get('sharecode')||'';}catch(e){}}
+  if(sc&&!cfg.sharecode){try{localStorage.setItem('wb_sharecode',sc);}catch(e){}}
+  if(!sc){try{sc=localStorage.getItem('wb_sharecode')||'';}catch(e){}}
+  window.WB_SC=sc;
+  window.WB_Q=(sc&&!cfg.apiBase)?('?sharecode='+encodeURIComponent(sc)):'';
+  document.write('<link rel="stylesheet" href="style.css'+window.WB_Q+'">');
+})();
+</script>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="brand"><div class="logo">专</div><div>系统管理<small>开考清场 · 答题进度 · 单人重置</small></div></div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="pill g" id="whoPill">教师端</span>
+    <a class="btn ghost sm" href="grading.html">阅卷入口</a>
+    <button class="btn ghost sm hidden" id="btnLogout">退出登录</button>
+  </div>
+</div></div>
+
+<div class="wrap" style="max-width:1440px">
+  <div id="loginCard" class="card center" style="margin-top:40px">
+    <h2 style="margin:0 0 4px">系统管理登录</h2>
+    <p class="muted" style="margin:0 0 18px;font-size:13px">请输入教师口令（与阅卷入口口令相同）。</p>
+    <div style="display:flex;gap:10px">
+      <input class="input" id="fToken" type="password" placeholder="教师口令" style="flex:1">
+      <button class="btn primary" id="btnLogin">进入</button>
+    </div>
+    <p class="tiny" style="margin:12px 0 0">本页面供任课教师开考前清场、查看全班答题进度与处理个别同学故障，学生请勿进入。</p>
+    <div id="loginErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
+  </div>
+
+  <div id="main" class="hidden" style="padding-bottom:60px">
+    <div class="grid4 kpis" style="margin-top:26px" id="kpis"></div>
+
+    <div class="card soft" style="margin-top:18px">
+      <h3 style="margin:0 0 6px;font-size:16px">系统重置（开考前清场）</h3>
+      <div class="admin-warn">
+        正式提供给同学测试前，请先「清空全部测试内容」。此操作会删除<b>全部作答草稿、已交答卷与阅卷结果、IP 绑定</b>，
+        使系统回到全新状态，此前试机用过的同学信息即可正常参加测试。操作不可撤销，请确认已导出需要保留的资料。
+      </div>
+      <div class="toolbar" style="margin:12px 0 0">
+        <button class="btn danger" id="btnResetAll">清空全部测试内容（全新系统）</button>
+        <button class="btn ghost" id="btnResetDrafts">仅清空草稿与 IP 绑定（保留答卷）</button>
+        <button class="btn ghost" id="btnRefresh">刷新数据</button>
+        <span class="tiny" id="resetStat"></span>
+      </div>
+    </div>
+
+    <div class="card soft" style="margin-top:18px">
+      <h3 style="margin:0 0 10px;font-size:16px">全班答题进度</h3>
+      <div class="toolbar" style="margin:0 0 6px">
+        <select class="input" id="fState" style="width:150px">
+          <option value="">全部状态</option><option value="not_started">未开始</option>
+          <option value="answering">答题中</option><option value="submitted">已交卷</option>
+        </select>
+        <select class="input" id="fClass" style="width:170px"><option value="">全部班级</option></select>
+        <input class="input" id="fKey" placeholder="按姓名 / 学号筛选" style="width:200px">
+        <select class="input" id="fScope" style="width:230px" title="重置所选同学时采用的范围">
+          <option value="all">重置含已交答卷（可重新作答）</option>
+          <option value="progress">仅重置草稿与 IP 绑定</option>
+        </select>
+        <button class="btn danger" id="btnResetSel">重置所选同学</button>
+        <label class="tiny" style="display:flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="fAuto"> 每 20 秒自动刷新</label>
+        <span class="tiny" id="selInfo"></span>
+      </div>
+      <div class="tiny" style="margin-bottom:12px">
+        「已完成题号」按已保存的作答内容统计；「正在答」优先取该同学最近停留的题目，否则显示第一道未作答题。
+        点击「详情」可查看逐题作答情况；同学遇电脑死机等故障时，勾选后点击「重置所选同学」，该同学刷新页面即可重新答题并获得完整考试时间。
+      </div>
+      <div class="tblwrap">
+        <table id="tbl">
+          <thead><tr>
+            <th><input type="checkbox" id="chkAll"></th><th>姓名</th><th>学号</th><th>班级</th><th>状态</th>
+            <th>卷别</th><th>答题进度</th><th>已完成题号</th><th>正在答</th><th>剩余时间</th>
+            <th>最后保存 / 提交</th><th>绑定 IP</th><th>操作</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty hidden" id="empty">没有符合条件的同学。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
+<script>
+let TOKEN=localStorage.getItem('teacher_token_v2')||'', OV=null, AUTO=null;
+const $=id=>document.getElementById(id);
+const STATE={not_started:['未开始','badge none'],answering:['答题中','badge auto'],submitted:['已交卷','badge manual']};
+function fmt(ms){if(ms==null)return '—';if(ms<0)ms=0;const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function auth(){return api('/api/admin/overview?token='+encodeURIComponent(TOKEN));}
+async function load(){
+  const r=await auth();OV=r;
+  const s=r.summary;
+  $('kpis').innerHTML=[['名册人数',s.roster],['未开始',s.not_started],['答题中',s.answering],['已交卷',s.submitted]]
+    .map(([t,v])=>'<div class="k"><b>'+v+'</b><span>'+t+'</span></div>').join('');
+  $('resetStat').textContent='当前：草稿 '+s.drafts+' 份 · 答卷 '+s.submissions+' 份 · IP 绑定 '+s.ip_binds+' 个 · 已阅卷 '+s.graded+' 份 · 数据时间 '+esc(s.server_time);
+  const cls=[...new Set(r.items.map(x=>x.class_name))].sort();
+  const keep=$('fClass').value;
+  $('fClass').innerHTML='<option value="">全部班级</option>'+cls.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+  if(cls.includes(keep))$('fClass').value=keep;
+  render();
+}
+function filtered(){
+  const st=$('fState').value,cl=$('fClass').value,k=($('fKey').value||'').trim();
+  return (OV?OV.items:[]).filter(x=>(!st||x.state===st)&&(!cl||x.class_name===cl)
+    &&(!k||[x.name,x.student_id].some(v=>String(v).includes(k))));
+}
+function render(){
+  const rows=filtered();
+  $('empty').classList.toggle('hidden',rows.length>0);
+  $('tbody').innerHTML=rows.map(x=>{
+    const st=STATE[x.state]||STATE.not_started;
+    const pct=x.total?Math.round(x.done_count*100/x.total):0;
+    const cur=x.current?('第 '+x.current.no+' 题'+(x.current.answered?'（已作答）':'（未作答）')):'—';
+    return '<tr><td><input type="checkbox" class="ck" value="'+esc(x.student_id)+'"></td>'
+      +'<td><b>'+esc(x.name)+'</b></td><td class="num">'+esc(x.student_id)+'</td><td>'+esc(x.class_name)+'</td>'
+      +'<td><span class="'+st[1]+'">'+st[0]+'</span></td>'
+      +'<td>'+(x.paper?esc(x.paper)+' 卷':'—')+'</td>'
+      +'<td style="min-width:130px"><div class="progress" style="margin-bottom:4px"><i style="width:'+pct+'%"></i></div>'
+      +'<span class="tiny">'+x.done_count+' / '+x.total+'</span></td>'
+      +'<td class="note" style="min-width:120px;white-space:normal">'+(x.done.length?x.done.join('、'):'—')+'</td>'
+      +'<td>'+esc(cur)+'</td><td class="num">'+fmt(x.remaining_ms)+'</td>'
+      +'<td class="tiny">'+esc(x.last_saved||x.submitted_at||'—')+'</td>'
+      +'<td class="tiny">'+(x.ip?esc(x.ip)+(x.unlock_count?'（解锁'+x.unlock_count+'次）':''):'—')+'</td>'
+      +'<td class="ops-cell"><div class="ops">'
+      +'<button class="btn ghost sm" onclick="openDetail(\''+esc(x.student_id)+'\')">详情</button>'
+      +'<button class="btn danger sm" onclick="resetOne(\''+esc(x.student_id)+'\')">重置该生</button>'
+      +'</div></td></tr>';
+  }).join('');
+  const cks=[...document.querySelectorAll('.ck')];
+  $('selInfo').textContent='已选 '+cks.filter(c=>c.checked).length+' 人 · 当前显示 '+rows.length+' 人';
+  $('chkAll').checked=cks.length>0&&cks.every(c=>c.checked);
+  $('chkAll').onchange=e=>{cks.forEach(c=>c.checked=e.target.checked);renderSel();};
+  cks.forEach(c=>c.onchange=renderSel);
+}
+function renderSel(){
+  const cks=[...document.querySelectorAll('.ck')];
+  $('selInfo').textContent='已选 '+cks.filter(c=>c.checked).length+' 人 · 当前显示 '+filtered().length+' 人';
+  $('chkAll').checked=cks.length>0&&cks.every(c=>c.checked);
+}
+function selected(){return [...document.querySelectorAll('.ck:checked')].map(c=>c.value);}
+function openDetail(sid){
+  const x=(OV?OV.items:[]).find(i=>i.student_id===sid);if(!x)return;
+  const st=STATE[x.state]||STATE.not_started;
+  let h='<div class="mhead"><div><b>'+esc(x.name)+'（'+esc(x.student_id)+'）· 逐题作答情况</b>'
+    +'<div class="tiny">'+esc(x.class_name)+' · '+st[0]+' · '+(x.paper?x.paper+' 卷':'未选卷')
+    +' · 已作答 '+x.done_count+' / '+x.total+(x.current?' · 正在答第 '+x.current.no+' 题':'')+'</div></div>'
+    +'<button class="close" onclick="closeModal()">×</button></div><div class="mbody">';
+  h+='<table style="min-width:0"><thead><tr><th>题号</th><th>题型</th><th>分值</th><th>作答状态</th><th>已保存答案（摘要）</th></tr></thead><tbody>';
+  (x.details||[]).forEach(d=>{
+    h+='<tr><td class="num">'+d.no+'、</td><td>'+esc(d.type)+'</td><td class="num">'+d.score+'</td>'
+      +'<td>'+(d.answered?'<span class="badge manual">已作答</span>':'<span class="badge none">未作答</span>')+'</td>'
+      +'<td class="note" style="white-space:normal;max-width:520px">'+(d.preview?esc(d.preview)+(String(d.preview).length>=60?'…':''):'—')+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  if(!(x.details||[]).length)h+='<div class="empty">该同学尚未进入答题，暂无逐题记录。</div>';
+  h+='<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">'
+    +'<button class="btn ghost" onclick="closeModal()">关闭</button>'
+    +'<button class="btn danger" onclick="closeModal();resetOne(\''+esc(x.student_id)+'\')">重置该生答题进度</button></div></div>';
+  openModal(h);
+}
+async function doReset(sids,scope){
+  if(!sids.length){toast('请先选择要重置的同学');return;}
+  const names=sids.map(s=>{const x=(OV?OV.items:[]).find(i=>i.student_id===s);return x?(x.name+'（'+s+'）'):s;});
+  const tail=scope==='all'
+    ? '将清除该同学的作答草稿、IP 绑定与已交答卷（含阅卷结果），该同学刷新页面后可重新选择卷别并获得完整考试时间。'
+    : '仅清除该同学的作答草稿与 IP 绑定（已交答卷与阅卷结果保留），已交卷的同学仍需使用「含已交答卷」范围才能重新作答。';
+  if(!confirm('确定重置以下 '+sids.length+' 位同学吗？\n\n'+names.join('\n')+'\n\n'+tail))return;
+  try{
+    const r=await post('/api/admin/reset_student',{token:TOKEN,student_ids:sids,scope:scope});
+    toast('已重置 '+r.items.length+' 位同学：草稿 '+r.drafts_cleared+'、IP 绑定 '+r.ip_binds_cleared+'、答卷 '+r.submissions_cleared,4500);
+    await load();
+  }catch(e){toast('重置失败：'+e.message,4500);}
+}
+function resetOne(sid){doReset([sid],$('fScope').value||'all');}
+function showMain(){
+  $('loginCard').classList.add('hidden');$('main').classList.remove('hidden');
+  $('btnLogout').classList.remove('hidden');
+}
+(async function(){
+  $('btnLogin').onclick=async()=>{
+    TOKEN=$('fToken').value.trim();const er=$('loginErr');er.classList.add('hidden');
+    try{await load();localStorage.setItem('teacher_token_v2',TOKEN);showMain();}
+    catch(e){er.textContent='进入失败：'+e.message+'。请确认口令与阅卷入口一致。';er.classList.remove('hidden');}
+  };
+  $('fToken').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click();});
+  $('btnLogout').onclick=()=>{
+    localStorage.removeItem('teacher_token_v2');TOKEN='';OV=null;
+    $('main').classList.add('hidden');$('btnLogout').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');$('fToken').value='';
+    if(AUTO){clearInterval(AUTO);AUTO=null;}
+    toast('已退出登录');
+  };
+  $('btnRefresh').onclick=()=>load().then(()=>toast('已刷新')).catch(e=>toast('刷新失败：'+e.message));
+  ['fState','fClass'].forEach(id=>$(id).onchange=render);
+  $('fKey').oninput=render;
+  $('btnResetSel').onclick=()=>doReset(selected(),$('fScope').value||'all');
+  $('fAuto').onchange=e=>{
+    if(AUTO){clearInterval(AUTO);AUTO=null;}
+    if(e.target.checked)AUTO=setInterval(()=>{if(!document.hidden)load().catch(()=>{});},20000);
+  };
+  $('btnResetAll').onclick=async()=>{
+    const s=OV?OV.summary:null;
+    if(!confirm('【危险操作】将清空全部测试内容：草稿 '+(s?s.drafts:'?')+' 份、答卷 '+(s?s.submissions:'?')+' 份、IP 绑定 '+(s?s.ip_binds:'?')+' 个（含全部阅卷结果）。\n\n此操作不可撤销，确定继续吗？'))return;
+    if(!confirm('请再次确认：系统即将回到全新状态，此前试机用过的同学信息将被清除。'))return;
+    try{
+      const r=await post('/api/admin/reset',{token:TOKEN,scope:'all',confirm:'RESET_ALL'});
+      toast('系统已重置：草稿 '+r.drafts_cleared+'、答卷 '+r.submissions_cleared+'、IP 绑定 '+r.ip_binds_cleared,5000);
+      await load();
+    }catch(e){toast('重置失败：'+e.message);}
+  };
+  $('btnResetDrafts').onclick=async()=>{
+    if(!confirm('将清空全部作答草稿与 IP 绑定（已交答卷与阅卷结果保留），确定继续吗？'))return;
+    try{
+      const r=await post('/api/admin/reset',{token:TOKEN,scope:'drafts'});
+      toast('已清空草稿 '+r.drafts_cleared+' 份、IP 绑定 '+r.ip_binds_cleared+' 个',4000);
+      await load();
+    }catch(e){toast('重置失败：'+e.message);}
+  };
+  if(TOKEN){
+    try{await load();showMain();}
+    catch(e){localStorage.removeItem('teacher_token_v2');TOKEN='';}
+  }
+})();
+</script>
+</body>
+</html>

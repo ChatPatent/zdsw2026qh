@@ -53,6 +53,12 @@
 
   <!-- 答题区 -->
   <div id="examArea" class="hidden">
+    <div id="answerNav" class="ans-nav">
+      <div class="ans-title">答题情况</div>
+      <div class="ans-count" id="ansCount">已作答 0 / 10</div>
+      <div class="ans-grid" id="ansGrid"></div>
+      <div class="ans-legend">绿色为已作答；点击题号可直接跳转到对应题目。</div>
+    </div>
     <div id="questions"></div>
     <div class="card soft center" style="margin:22px 0 50px;text-align:center">
       <div style="font-weight:700;margin-bottom:6px">确认交卷？</div>
@@ -176,15 +182,16 @@ setInterval(()=>{if(SESSION&&dirty&&!saving)pushDraft();},5000);
 
 function render(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
-  const groups=[['choice','选择题（共 5 题，每题 4 分，共 20 分）'],
-                ['short','简答题（共 3 题，共 30 分）'],
-                ['practice','实务题（共 2 题，共 50 分）']];
+  const qidx={};p.questions.forEach((q,i)=>qidx[q.id]=i+1);
+  const groups=[['choice','一、选择题（共 5 题，每题 4 分，共 20 分）'],
+                ['short','二、简答题（共 3 题，共 30 分）'],
+                ['practice','三、实务题（共 2 题，共 50 分）']];
   let html='';
   groups.forEach(([t,title])=>{
     html+='<div class="sec-title"><div class="bar"></div><h2>'+title+'</h2></div>';
     p.questions.filter(q=>q.type===t).forEach(q=>{
       const v=SESSION.answers[q.id]||'';
-      html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead">'
+      html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead"><span class="no">'+qidx[q.id]+'、</span>'
         +'<span class="pill">'+q.score+' 分</span></div>'
         +'<div class="qtext">'+esc(q.stem)+'</div>';
       html+=figHtml(q);
@@ -214,11 +221,32 @@ function render(){
   $('questions').querySelectorAll('textarea').forEach(el=>{
     el.addEventListener('input',()=>{SESSION.answers[el.dataset.q]=el.value;markDirty();updateProgress();});
   });
+  renderAnswerNav(p);
   updateProgress();
+}
+function renderAnswerNav(p){
+  $('ansGrid').innerHTML=p.questions.map((q,i)=>
+    '<button type="button" data-nav="'+q.id+'" title="跳转到第 '+(i+1)+' 题">'+(i+1)+'</button>').join('');
+  $('ansGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>jumpTo(b.dataset.nav));
+}
+function jumpTo(qid){
+  const el=document.querySelector('.qcard[data-id="'+qid+'"]');if(!el)return;
+  document.querySelectorAll('.qcard.jump').forEach(x=>x.classList.remove('jump'));
+  document.querySelectorAll('#ansGrid button.cur').forEach(x=>x.classList.remove('cur'));
+  el.classList.add('jump');
+  const b=document.querySelector('#ansGrid button[data-nav="'+qid+'"]');if(b)b.classList.add('cur');
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>el.classList.remove('jump'),1800);
 }
 function updateProgress(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
-  p.questions.forEach(q=>{const el=$('st_'+q.id);if(el)el.textContent=answered(q,SESSION.answers[q.id])?'✓ 已作答':'未作答';});
+  let n=0;
+  p.questions.forEach(q=>{
+    const ok=answered(q,SESSION.answers[q.id]);if(ok)n++;
+    const el=$('st_'+q.id);if(el)el.textContent=ok?'✓ 已作答':'未作答';
+    const b=document.querySelector('#ansGrid button[data-nav="'+q.id+'"]');if(b)b.classList.toggle('done',ok);
+  });
+  if($('ansCount'))$('ansCount').textContent='已作答 '+n+' / '+p.questions.length;
 }
 function startTimer(){
   $('btnSubmit').style.display='';clearInterval(TICK);

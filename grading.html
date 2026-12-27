@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23fff'%3E%E4%B8%93%3C/text%3E%3C/svg%3E">
-<title>阅卷入口 · 专利撰写与代理实务随堂测试</title>
+<title>阅卷入口 · 专利申请文书撰写随堂测试</title>
 <script>window.WB_CONFIG = { apiBase: 'https://patent-exam-system.app.workbuddy.host', sharecode: 'T4ABRSNBO3' };</script>
 <script>
 (function(){
@@ -27,7 +27,7 @@
   </div>
 </div></div>
 
-<div class="wrap">
+<div class="wrap" style="max-width:1440px">
   <!-- 口令 -->
   <div id="loginCard" class="card center" style="margin-top:40px">
     <h2 style="margin:0 0 4px">教师阅卷登录</h2>
@@ -48,9 +48,11 @@
         <button class="btn green" id="btnAutoAll">⚡ 一键自动阅卷（全部）</button>
         <button class="btn ghost" id="btnRefresh">刷新</button>
         <div class="sep"></div>
-        <select class="input" id="expVer" style="width:160px">
+        <select class="input" id="expVer" style="width:200px">
           <option value="teacher">教师用完整版</option>
-          <option value="college">学院提交版</option>
+          <option value="college_brief">学院提交版·精简版</option>
+          <option value="college_full">学院提交版·完整版</option>
+          <option value="answer">学生答卷（仅作答内容）</option>
         </select>
         <select class="input" id="expFmt" style="width:150px">
           <option value="zip-pdf">批量 PDF（ZIP）</option>
@@ -58,14 +60,15 @@
         </select>
         <button class="btn primary" id="btnExportBatch">批量导出所选</button>
         <button class="btn ghost" id="btnExportAll">导出全部答卷</button>
+        <button class="btn green" id="btnExportAnswer">导出所选学生答卷</button>
         <button class="btn ghost" id="btnCsv">导出成绩明细 CSV</button>
         <span class="tiny" id="selInfo"></span>
       </div>
+      <div id="expNote" class="exp-note"></div>
       <div class="toolbar" style="margin-top:0">
         <select class="input" id="filtPaper" style="width:130px"><option value="">全部卷别</option><option value="A">A 卷</option><option value="B">B 卷</option></select>
         <input class="input" id="filtKey" placeholder="按姓名 / 学号 / 班级筛选" style="width:220px">
         <span class="tiny">备注栏标注「★ 建议优先人工复核」的同学，可点击「评阅 / 人工补充」逐题确认。</span>
-        <span class="tiny">导出版本：<b>教师用完整版</b>含题干、评阅过程；<b>学院提交版</b>仅列参考答案与学生得分，可直接提交学院。</span>
       </div>
     </div>
 
@@ -89,6 +92,20 @@ let TOKEN=localStorage.getItem('teacher_token_v2')||'', ITEMS=[], BANK=null;
 const $=id=>document.getElementById(id);
 const tid=r=>r.id;
 const UIKEY='teacher_ui_v1';
+const VTAG={teacher:'教师用完整版',college_brief:'学院提交版·精简版',college_full:'学院提交版·完整版',answer:'学生答卷'};
+const VERINFO={
+  teacher:'含题干、学生答案、参考答案、评分细则、评阅过程、阅卷方式与备注；文件名后缀 _教师用完整版',
+  college_brief:'含题目、学生得分、学生答案；不含参考答案、评分细则、评阅过程、阅卷方式；文件名后缀 _学院提交版_精简版',
+  college_full:'在精简版基础上增加参考答案；不含评分细则、评阅过程、阅卷方式；文件名后缀 _学院提交版_完整版',
+  answer:'仅含题目与学生答案，不含得分、参考答案、评分细则、评阅过程；文件名 姓名_学号_X卷_学生答卷'
+};
+function updateExpNote(){
+  const v=$('expVer').value||'teacher';
+  $('expNote').innerHTML='<b>导出说明 · '+esc(VTAG[v]||'教师用完整版')+'</b>：'+esc(VERINFO[v]||VERINFO.teacher)
+    +'。<br><span class="tiny">PDF 与 Word 均支持；文件命名示例：曾意婷_2024011927_B卷_'
+    +(v==='answer'?'学生答卷':'答卷评阅报告_'+{'teacher':'教师用完整版','college_brief':'学院提交版_精简版','college_full':'学院提交版_完整版'}[v])
+    +'.'+(($('expFmt').value||'').includes('docx')?'docx':'pdf')+'</span>';
+}
 let UI={filtPaper:'',filtKey:'',expFmt:'zip-pdf',expVer:'teacher',sel:[],lastReviewId:null};
 
 try{const u=JSON.parse(localStorage.getItem(UIKEY));if(u&&typeof u==='object')UI=Object.assign(UI,u);}catch(e){}
@@ -101,6 +118,7 @@ function saveUI(){
 function restoreUI(){
   $('filtPaper').value=UI.filtPaper||'';$('filtKey').value=UI.filtKey||'';
   $('expFmt').value=UI.expFmt||'zip-pdf';$('expVer').value=UI.expVer||'teacher';
+  updateExpNote();
 }
 function applySel(){
   const set=new Set(UI.sel||[]);
@@ -137,12 +155,17 @@ function render(){
       +'<td>'+esc(x.paper)+' 卷</td><td class="num">'+(st['选择题']||0)+'</td><td class="num">'+(st['简答题']||0)
       +'</td><td class="num">'+(st['实务题']||0)+'</td><td class="total num"><b>'+(g?g.total:'—')+'</b></td>'
       +'<td>'+mode+'</td><td class="note">'+esc(remark)+'</td><td class="tiny">'+esc(x.submitted_at)+'</td>'
-      +'<td><button class="btn ghost sm" onclick="openReviewSafe('+x.id+')">评阅 / 人工补充</button> '
-      +'<button class="btn ghost sm" title="教师用完整版" onclick="exportOne('+x.id+',\'pdf\',\'teacher\')">PDF</button> '
-      +'<button class="btn ghost sm" title="教师用完整版" onclick="exportOne('+x.id+',\'docx\',\'teacher\')">Word</button> '
-      +'<button class="btn ghost sm" title="学院提交版：仅参考答案与学生得分" onclick="exportOne('+x.id+',\'pdf\',\'college\')">学院PDF</button> '
-      +'<button class="btn ghost sm" title="学院提交版：仅参考答案与学生得分" onclick="exportOne('+x.id+',\'docx\',\'college\')">学院Word</button> '
-      +'<button class="btn danger sm" onclick="delOne('+x.id+')">删除</button></td></tr>';
+      +'<td class="ops-cell"><div class="ops">'
+      +'<button class="btn ghost sm" onclick="openReviewSafe('+x.id+')">评阅 / 人工补充</button>'
+      +expBtn(x.id,'pdf','teacher','教师PDF','教师用完整版：题干/学生答案/参考答案/评分细则/评阅过程，文件名 _教师用完整版')
+      +expBtn(x.id,'docx','teacher','教师Word','教师用完整版 Word，文件名 _教师用完整版')
+      +expBtn(x.id,'pdf','college_brief','精简PDF','学院提交版·精简版：题目/学生得分/学生答案，文件名 _学院提交版_精简版')
+      +expBtn(x.id,'docx','college_brief','精简Word','学院提交版·精简版 Word，文件名 _学院提交版_精简版')
+      +expBtn(x.id,'pdf','college_full','完整PDF','学院提交版·完整版：精简版 + 参考答案，文件名 _学院提交版_完整版')
+      +expBtn(x.id,'docx','college_full','完整Word','学院提交版·完整版 Word，文件名 _学院提交版_完整版')
+      +expBtn(x.id,'pdf','answer','答卷PDF','学生答卷：仅题目与学生答案，文件名 姓名_学号_X卷_学生答卷.pdf')
+      +expBtn(x.id,'docx','answer','答卷Word','学生答卷 Word：仅题目与学生答案')
+      +'<button class="btn danger sm" onclick="delOne('+x.id+')">删除</button></div></td></tr>';
   }).join('');
   const cks=[...document.querySelectorAll('.ck')];
   $('selInfo').textContent='已选 '+cks.filter(c=>c.checked).length+' 份 · 当前显示 '+rows.length+' 份';
@@ -156,17 +179,20 @@ function renderSel(){
   $('chkAll').checked=cks.length>0&&cks.every(c=>c.checked);
 }
 function selected(){return [...document.querySelectorAll('.ck:checked')].map(c=>+c.value);}
+function expBtn(id,fmt,ver,label,tip){
+  return '<button class="btn ghost sm" title="'+esc(tip)+'" onclick="exportOne('+id+',\''+fmt+'\',\''+ver+'\')">'+label+'</button> ';
+}
 function exportOne(id,fmt,ver){
   const v=ver||'teacher';
   const u=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:id,version:v});
-  window.location.href=u;toast('正在生成'+(v==='college'?'学院提交版':'教师用完整版')+(fmt==='pdf'?' PDF':' Word')+'…');
+  window.location.href=u;toast('正在生成'+(VTAG[v]||'教师用完整版')+(fmt==='pdf'?' PDF':' Word')+'…');
 }
-function exportBatch(all){
+function exportBatch(all,forcedVer){
   const ids=all?filtered().map(x=>x.id):selected();
   if(!ids.length){toast('请先勾选要导出的答卷');return;}
-  const fmt=$('expFmt').value, v=$('expVer').value||'teacher';
+  const fmt=$('expFmt').value, v=forcedVer||$('expVer').value||'teacher';
   window.location.href=apiAbs('/api/export')+qurl({token:TOKEN,format:fmt,ids:ids.join(','),version:v});
-  toast('正在批量生成 '+ids.length+' 份'+(v==='college'?'学院提交版':'教师用完整版')+'报告，请稍候…',4000);
+  toast('正在批量生成 '+ids.length+' 份'+(VTAG[v]||'教师用完整版')+'，请稍候…',4000);
 }
 async function delOne(id){
   if(!confirm('确定删除该答卷？此操作不可恢复。'))return;
@@ -200,11 +226,11 @@ async function openReview(id){
   if(preview)html+='<div class="good" style="margin-bottom:14px">尚未自动阅卷：下方为采分点参考评分与评阅过程，可直接修改分数进行人工阅卷；保存后即为人工阅卷结果。</div>';
   const details=g?g.details:[];
   const detailMap={};details.forEach(d=>detailMap[d.id]=d);
-  paper.questions.forEach(q=>{
+  paper.questions.forEach((q,i)=>{
     const d=detailMap[q.id]||{answer:(x.answers[q.id]||''),score:0,full:q.score,
       good:[],weak:[],auto_comment:'尚未自动阅卷',manual_comment:''};
     const cur=d.final_score!==undefined?d.final_score:d.score;
-    html+='<div class="review-q"><h4>【'+q.score+' 分】</h4>'
+    html+='<div class="review-q"><h4>'+(i+1)+'、　【'+q.score+' 分】</h4>'
       +'<details><summary class="tiny" style="cursor:pointer">展开题干与专利附图</summary><div class="ref">'+esc(q.stem)
       +(q.options?q.options.map(o=>'\n'+o).join(''):'')+'</div>'+figHtml(q)+'</details>'
       +'<div class="tiny" style="margin-top:8px">学生答案：</div><div class="answer">'+esc(d.answer||'（未作答）')+'</div>'
@@ -273,11 +299,12 @@ async function enterTeacher(resume){
   $('btnRefresh').onclick=()=>load();
   $('btnExportBatch').onclick=()=>exportBatch(false);
   $('btnExportAll').onclick=()=>exportBatch(true);
+  $('btnExportAnswer').onclick=()=>exportBatch(false,'answer');
   $('btnCsv').onclick=exportCsv;
   $('filtPaper').onchange=()=>{render();applySel();saveUI();};
   $('filtKey').oninput=()=>{render();applySel();saveUI();};
-  $('expFmt').onchange=saveUI;
-  $('expVer').onchange=saveUI;
+  $('expFmt').onchange=()=>{saveUI();updateExpNote();};
+  $('expVer').onchange=()=>{saveUI();updateExpNote();};
   if(TOKEN){
     try{await auth();enterTeacher(true);}
     catch(e){localStorage.removeItem('teacher_token_v2');TOKEN='';}

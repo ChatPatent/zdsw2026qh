@@ -140,7 +140,7 @@ function renderRoster(){
     +'<button class="btn primary sm" onclick="addRoster()">新增</button></div></div>';
   h+='<div style="display:flex;justify-content:flex-end;margin-top:16px">'
     +'<button class="btn ghost" onclick="closeModal()">关闭</button></div></div>';
-  openModal(h);
+  closeModal();openModal(h);   /* 重绘前先关旧弹窗，避免叠加多个遮罩层 */
 }
 function editRoster(i){
   const x=ROSTER_CACHE[i], tr=document.getElementById('rr_'+i);

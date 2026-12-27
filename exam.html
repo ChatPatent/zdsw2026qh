@@ -41,9 +41,9 @@
           <span class="lock-tag hidden" id="lockTag">已锁定</span></div>
       </div>
       <div class="info-note" style="margin-bottom:16px">
-        考试时长 90 分钟，满分 100 分（单项选择题 10 分、简答题 10 分、实务题 80 分）。<br>
+        考试时长 90 分钟，满分 100 分（单项选择题 10 分、实务题 80 分、综述题 10 分）。<br>
         倒计时自<b>首次进入答题界面起累计</b>，关闭网页期间仍持续消耗；作答进度随时自动保存，关闭后再次进入可恢复至关闭前状态。<br>
-        <b>简答题、实务题等需填写答案的题目禁止粘贴或拖入内容</b>，请自行输入作答；选择题为点选作答，无需粘贴。
+        <b>实务题、综述题等需填写答案的题目禁止粘贴或拖入内容</b>，请自行输入作答；选择题为点选作答，无需粘贴。
       </div>
       <div class="idhint" id="idHint"></div>
       <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
@@ -187,8 +187,8 @@ function render(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
   const qidx={};p.questions.forEach((q,i)=>qidx[q.id]=i+1);
   const groups=[['choice','一、单项选择题（共 5 题，每题 2 分，共 10 分）'],
-                ['short','二、简答题（共 1 题，共 10 分）'],
-                ['practice','三、实务题（共 2 题，共 80 分）']];
+                ['practice','二、实务题（共 2 题，共 80 分）'],
+                ['review','三、综述题（共 1 题，共 10 分）']];
   let html='';
   groups.forEach(([t,title])=>{
     html+='<div class="sec-title"><div class="bar"></div><h2>'+title+'</h2></div>';
@@ -208,13 +208,17 @@ function render(){
         });
         html+='</div>';
       }else{
-        html+='<textarea class="input" rows="'+(q.type==='practice'?10:6)+'" placeholder="请在此作答（本题禁止粘贴，请自行输入；建议按任务小问分点作答并写明理由与依据）…" data-q="'+q.id+'">'+esc(v)+'</textarea>';
+        const ph=q.type==='review'?'请在此作答（本题禁止粘贴，请自行输入；不少于 300 字，文本框下方实时显示已输入字数）…'
+                 :'请在此作答（本题禁止粘贴，请自行输入；建议按任务小问分点作答并写明理由与依据）…';
+        html+='<textarea class="input" rows="'+(q.type==='practice'?10:(q.type==='review'?12:6))+'" placeholder="'+ph+'" data-q="'+q.id+'">'+esc(v)+'</textarea>';
       }
-      html+='<div class="qmeta"><span class="tiny" id="st_'+q.id+'"></span>'+(q.type==='choice'?'':'<span class="tiny" style="color:#b02020"> · 本题禁止粘贴</span>')+'</div></div>';
+      html+='<div class="qmeta"><span class="tiny" id="st_'+q.id+'"></span>'
+        +(q.type==='review'?'<span class="tiny" id="wc_'+q.id+'" style="margin-left:8px"></span>':'')
+        +(q.type==='choice'?'':'<span class="tiny" style="color:#b02020"> · 本题禁止粘贴</span>')+'</div></div>';
     });
   });
   $('questions').innerHTML=html;
-  /* 考试纪律：所有需填写答案的题目（简答题/实务题）禁止粘贴、拖入内容；
+  /* 考试纪律：所有需填写答案的题目（实务题/综述题）禁止粘贴、拖入内容；
      容器级捕获监听，innerHTML 重建后仍然有效，且不影响姓名/学号等登记输入框。 */
   const qbox=$('questions');
   if(!qbox.dataset.noPaste){
@@ -245,10 +249,18 @@ function render(){
     });
   });
   $('questions').querySelectorAll('textarea').forEach(el=>{
-    el.addEventListener('input',()=>{CURRENT_Q=el.dataset.q;SESSION.answers[CURRENT_Q]=el.value;markDirty();updateProgress();});
+    el.addEventListener('input',()=>{CURRENT_Q=el.dataset.q;SESSION.answers[CURRENT_Q]=el.value;
+      wordCount(el.dataset.q);markDirty();updateProgress();});
+    wordCount(el.dataset.q);
   });
   renderAnswerNav(p);
   updateProgress();
+}
+function wordCount(qid){
+  const el=$('wc_'+qid);if(!el)return;
+  const n=String(SESSION.answers[qid]||'').replace(/\s/g,'').length;
+  el.textContent='已输入 '+n+' 字 / 不少于 300 字';
+  el.style.color=n>=300?'#15803d':'#b02020';
 }
 function renderAnswerNav(p){
   $('ansGrid').innerHTML=p.questions.map((q,i)=>
@@ -307,6 +319,13 @@ function showSubmitted(r){
     +'<br>答卷编号：'+(r.submit_id||'—');
 }
 async function submit(auto){
+  if(!auto){
+    const rv=BANK.papers.find(x=>x.id===SESSION.info.paper).questions.find(q=>q.type==='review');
+    const n=rv?String(SESSION.answers[rv.id]||'').replace(/\s/g,'').length:300;
+    if(n<300 && !confirm('综述题当前已输入 '+n+' 字，少于要求的 300 字。确定仍要交卷吗？')){
+      startTimer();return;
+    }
+  }
   clearInterval(TICK);TICK=null;
   if(!BANK){if(!await ensureBank())return;}
   const payload={name:SESSION.info.name,student_id:SESSION.info.student_id,

@@ -76,7 +76,7 @@
       <table id="tbl">
         <thead><tr>
           <th><input type="checkbox" id="chkAll"></th><th>姓名</th><th>学号</th><th>班级</th><th>卷别</th>
-          <th>单项选择题<br>/10</th><th>简答题<br>/10</th><th>实务题<br>/80</th><th>总成绩<br>/100</th>
+          <th>单项选择题<br>/10</th><th>实务题<br>/80</th><th>综述题<br>/10</th><th>总成绩<br>/100</th>
           <th>阅卷方式</th><th>备注（是否需人工确认）</th><th>提交时间</th><th>操作</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
@@ -147,13 +147,13 @@ function render(){
   const rows=filtered();
   $('empty').classList.toggle('hidden',rows.length>0);
   $('tbody').innerHTML=rows.map(x=>{
-    const g=x.grade,st=g?g.subtotals:{'选择题':0,'简答题':0,'实务题':0};
+    const g=x.grade,st=g?g.subtotals:{'选择题':0,'实务题':0,'综述题':0};
     const mode=g?(x.manual?'<span class="badge manual">人工阅卷</span>':'<span class="badge auto">自动阅卷</span>'):'<span class="badge none">未阅卷</span>';
     const remark=g?(g.remark||''):'待自动阅卷';
     return '<tr><td><input type="checkbox" class="ck" value="'+x.id+'"></td>'
       +'<td><b>'+esc(x.name)+'</b></td><td class="num">'+esc(x.student_id)+'</td><td>'+esc(x.class_name)+'</td>'
-      +'<td>'+esc(x.paper)+' 卷</td><td class="num">'+(st['选择题']||0)+'</td><td class="num">'+(st['简答题']||0)
-      +'</td><td class="num">'+(st['实务题']||0)+'</td><td class="total num"><b>'+(g?g.total:'—')+'</b></td>'
+      +'<td>'+esc(x.paper)+' 卷</td><td class="num">'+(st['选择题']||0)+'</td><td class="num">'+(st['实务题']||0)
+      +'</td><td class="num">'+(st['综述题']||0)+'</td><td class="total num"><b>'+(g?g.total:'—')+'</b></td>'
       +'<td>'+mode+'</td><td class="note">'+esc(remark)+'</td><td class="tiny">'+esc(x.submitted_at)+'</td>'
       +'<td class="ops-cell"><div class="ops">'
       +'<button class="btn ghost sm" onclick="openReviewSafe('+x.id+')">评阅 / 人工补充</button>'
@@ -204,9 +204,9 @@ async function autoAll(){
   toast('已自动阅卷 '+r.count+' 份');load();
 }
 function exportCsv(){
-  const head=['姓名','学号','班级','卷别','单项选择题/10','简答题/10','实务题/80','总成绩/100','阅卷方式','备注','提交时间'];
-  const rows=filtered().map(x=>{const g=x.grade,st=g?g.subtotals:{'选择题':0,'简答题':0,'实务题':0};
-    return [x.name,x.student_id,x.class_name,x.paper+'卷',st['选择题']||0,st['简答题']||0,st['实务题']||0,
+  const head=['姓名','学号','班级','卷别','单项选择题/10','实务题/80','综述题/10','总成绩/100','阅卷方式','备注','提交时间'];
+  const rows=filtered().map(x=>{const g=x.grade,st=g?g.subtotals:{'选择题':0,'实务题':0,'综述题':0};
+    return [x.name,x.student_id,x.class_name,x.paper+'卷',st['选择题']||0,st['实务题']||0,st['综述题']||0,
       g?g.total:'',g?(x.manual?'人工阅卷':'自动阅卷'):'未阅卷',g?(g.remark||''):'待自动阅卷',x.submitted_at];});
   const csv='\ufeff'+[head,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));

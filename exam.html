@@ -35,7 +35,7 @@
       <div class="form-grid">
         <div class="field"><label>姓名</label><input class="input" id="fName" placeholder="请输入姓名" autocomplete="off"></div>
         <div class="field"><label>学号</label><input class="input" id="fSid" placeholder="请输入学号" autocomplete="off"></div>
-        <div class="field"><label>班级</label><input class="input" id="fClass" placeholder="按教学班点名册自动带入" autocomplete="off"></div>
+        <div class="field"><label>班级</label><input class="input" id="fClass" placeholder="请核实班级信息是否正确" autocomplete="off"></div>
         <div class="field lock-field"><label>卷别</label>
           <select class="input" id="fPaper"><option value="A">A 卷</option><option value="B">B 卷</option></select>
           <span class="lock-tag hidden" id="lockTag">已锁定</span></div>
@@ -43,11 +43,10 @@
       <div class="info-note" style="margin-bottom:16px">
         考试时长 90 分钟，满分 100 分（单项选择题 10 分、实务题 80 分、综述题 10 分）。<br>
         倒计时自<b>首次进入答题界面起累计</b>，关闭网页期间仍持续消耗；作答进度随时自动保存，关闭后再次进入可恢复至关闭前状态。<br>
-        <b>实务题、综述题等需填写答案的题目禁止粘贴或拖入内容</b>，请自行输入作答；选择题为点选作答，无需粘贴。
+        <b>实务题、综述题等需填写答案的题目禁止粘贴或拖入内容</b>，请自行输入作答。
       </div>
       <div class="idhint" id="idHint"></div>
       <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
-      <p class="tiny" style="text-align:center;margin:12px 0 0">姓名、学号须与教学班点名册准确对应；同一学号仅允许在一个 IP 地址登录；卷别一经选定不可更改。</p>
       <div id="loadErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#b02020;font-size:12.5px;line-height:1.7;text-align:left"></div>
     </div>
   </div>
@@ -62,8 +61,6 @@
     </div>
     <div id="questions"></div>
     <div class="card soft center" style="margin:22px 0 50px;text-align:center">
-      <div style="font-weight:700;margin-bottom:6px">确认交卷？</div>
-      <p class="muted" style="font-size:13px;margin:0 0 14px">交卷后不可再修改；倒计时结束将自动基于已保存内容交卷。</p>
       <button class="btn primary" id="btnSubmit2" style="min-width:200px">提交答卷</button>
     </div>
   </div>
@@ -195,7 +192,7 @@ function render(){
     p.questions.filter(q=>q.type===t).forEach(q=>{
       const v=SESSION.answers[q.id]||'';
       html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead"><span class="no">'+qidx[q.id]+'、</span>'
-        +'<span class="pill">'+q.score+' 分</span></div>'
+        +'</div>'
         +'<div class="qtext">'+esc(q.stem)+'</div>'
       +(q.sub_note?'<div class="qnote">'+esc(q.sub_note)+'</div>':'');
       html+=figHtml(q);
@@ -208,7 +205,7 @@ function render(){
         });
         html+='</div>';
       }else{
-        const ph=q.type==='review'?'请在此作答（本题禁止粘贴，请自行输入；不少于 300 字，文本框下方实时显示已输入字数）…'
+        const ph=q.type==='review'?'请在此作答：重点突出自己的真实体会与感受，内容切合本课程主题，结构完整、层次清楚、语言通顺，结合课堂案例或实务案例（复审、无效与诉讼案例等）为佳。'
                  :'请在此作答（本题禁止粘贴，请自行输入；建议按任务小问分点作答并写明理由与依据）…';
         html+='<textarea class="input" rows="'+(q.type==='practice'?10:(q.type==='review'?12:6))+'" placeholder="'+ph+'" data-q="'+q.id+'">'+esc(v)+'</textarea>';
       }

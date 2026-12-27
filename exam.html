@@ -41,8 +41,9 @@
           <span class="lock-tag hidden" id="lockTag">已锁定</span></div>
       </div>
       <div class="info-note" style="margin-bottom:16px">
-        考试时长 90 分钟，满分 100 分（单项选择题 10 分、简答题 30 分、实务题 60 分）。<br>
-        倒计时自<b>首次进入答题界面起累计</b>，关闭网页期间仍持续消耗；作答进度随时自动保存，关闭后再次进入可恢复至关闭前状态。
+        考试时长 90 分钟，满分 100 分（单项选择题 10 分、简答题 10 分、实务题 80 分）。<br>
+        倒计时自<b>首次进入答题界面起累计</b>，关闭网页期间仍持续消耗；作答进度随时自动保存，关闭后再次进入可恢复至关闭前状态。<br>
+        <b>简答题、实务题等需填写答案的题目禁止粘贴或拖入内容</b>，请自行输入作答；选择题为点选作答，无需粘贴。
       </div>
       <div class="idhint" id="idHint"></div>
       <div style="margin-top:18px"><button class="btn primary" id="btnStart" style="width:100%;padding:12px">开始答题</button></div>
@@ -55,7 +56,7 @@
   <div id="examArea" class="hidden">
     <div id="answerNav" class="ans-nav">
       <div class="ans-title">答题情况</div>
-      <div class="ans-count" id="ansCount">已作答 0 / 10</div>
+      <div class="ans-count" id="ansCount">已作答 0 / 8</div>
       <div class="ans-grid" id="ansGrid"></div>
       <div class="ans-legend">绿色为已作答；点击题号可直接跳转到对应题目。</div>
     </div>
@@ -186,8 +187,8 @@ function render(){
   const p=BANK.papers.find(x=>x.id===SESSION.info.paper);
   const qidx={};p.questions.forEach((q,i)=>qidx[q.id]=i+1);
   const groups=[['choice','一、单项选择题（共 5 题，每题 2 分，共 10 分）'],
-                ['short','二、简答题（共 3 题，每题 10 分，共 30 分）'],
-                ['practice','三、实务题（共 2 题，共 60 分）']];
+                ['short','二、简答题（共 1 题，共 10 分）'],
+                ['practice','三、实务题（共 2 题，共 80 分）']];
   let html='';
   groups.forEach(([t,title])=>{
     html+='<div class="sec-title"><div class="bar"></div><h2>'+title+'</h2></div>';
@@ -207,12 +208,34 @@ function render(){
         });
         html+='</div>';
       }else{
-        html+='<textarea class="input" rows="'+(q.type==='practice'?10:6)+'" placeholder="请在此作答，建议按任务小问分点作答并写明理由与依据…" data-q="'+q.id+'">'+esc(v)+'</textarea>';
+        html+='<textarea class="input" rows="'+(q.type==='practice'?10:6)+'" placeholder="请在此作答（本题禁止粘贴，请自行输入；建议按任务小问分点作答并写明理由与依据）…" data-q="'+q.id+'">'+esc(v)+'</textarea>';
       }
-      html+='<div class="qmeta"><span class="tiny" id="st_'+q.id+'"></span></div></div>';
+      html+='<div class="qmeta"><span class="tiny" id="st_'+q.id+'"></span>'+(q.type==='choice'?'':'<span class="tiny" style="color:#b02020"> · 本题禁止粘贴</span>')+'</div></div>';
     });
   });
   $('questions').innerHTML=html;
+  /* 考试纪律：所有需填写答案的题目（简答题/实务题）禁止粘贴、拖入内容；
+     容器级捕获监听，innerHTML 重建后仍然有效，且不影响姓名/学号等登记输入框。 */
+  const qbox=$('questions');
+  if(!qbox.dataset.noPaste){
+    qbox.dataset.noPaste='1';
+    const blockText=(e)=>{
+      const t=e.target;
+      if(t && t.tagName==='TEXTAREA'){
+        e.preventDefault();e.stopPropagation();
+        toast('本题禁止粘贴或拖入内容，请自行输入作答',3000);
+      }
+    };
+    qbox.addEventListener('paste',blockText,true);
+    qbox.addEventListener('drop',blockText,true);
+    qbox.addEventListener('beforeinput',(e)=>{
+      if(e.target && e.target.tagName==='TEXTAREA' &&
+         (e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop')){
+        e.preventDefault();e.stopPropagation();
+        toast('本题禁止粘贴或拖入内容，请自行输入作答',3000);
+      }
+    },true);
+  }
   $('questions').querySelectorAll('input[type=radio]').forEach(el=>{
     el.addEventListener('change',()=>{
       CURRENT_Q=el.name.slice(2);SESSION.answers[CURRENT_Q]=el.value;

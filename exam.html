@@ -191,9 +191,8 @@ function render(){
     html+='<div class="sec-title"><div class="bar"></div><h2>'+title+'</h2></div>';
     p.questions.filter(q=>q.type===t).forEach(q=>{
       const v=SESSION.answers[q.id]||'';
-      html+='<div class="qcard" data-id="'+q.id+'"><div class="qhead"><span class="no">'+qidx[q.id]+'、</span>'
-        +'</div>'
-        +'<div class="qtext">'+esc(q.stem)+'</div>'
+      html+='<div class="qcard" data-id="'+q.id+'">'
+        +'<div class="qtext"><span class="no">'+qidx[q.id]+'、</span>'+esc(q.stem)+'</div>'
       +(q.sub_note?'<div class="qnote">'+esc(q.sub_note)+'</div>':'');
       html+=figHtml(q);
       if(q.type==='choice'){

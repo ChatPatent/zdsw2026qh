@@ -57,6 +57,19 @@
       </div>
     </div>
 
+
+    <div class="card soft" style="margin-top:18px">
+      <h3 style="margin:0 0 6px;font-size:16px">点名册信息核对与修正</h3>
+      <div class="admin-warn">
+        万一同学姓名／学号填写正确，但系统后台点名册识别信息有误，导致提示「未在课程班级中找到相应学生信息」而无法进入答题，
+        可在此<b>直接核对并修改该同学的姓名、学号或班级</b>；保存后立即同步到系统后台的点名册识别信息，同学刷新页面即可正常进入答题。
+        也可补录遗漏的同学。<b>仅对当前运行的系统生效</b>。
+      </div>
+      <div class="toolbar" style="margin:12px 0 0">
+        <button class="btn ghost" id="btnRoster">打开名册管理</button>
+        <span class="tiny" id="rosterStat"></span>
+      </div>
+    </div>
     <div class="card soft" style="margin-top:18px">
       <h3 style="margin:0 0 10px;font-size:16px">全班答题进度</h3>
       <div class="toolbar" style="margin:0 0 6px">
@@ -97,6 +110,82 @@
 <script>document.write('<script src="app.js'+window.WB_Q+'"><\/script>');</script>
 <script>
 let TOKEN=localStorage.getItem('teacher_token_v2')||'', OV=null, AUTO=null;
+let ROSTER_CACHE=[];
+async function openRoster(){
+  try{
+    const r=await api('/api/admin/roster?token='+encodeURIComponent(TOKEN));
+    ROSTER_CACHE=r.students;
+    renderRoster();
+  }catch(e){toast('名册读取失败：'+e.message,4500);}
+}
+function renderRoster(){
+  let h='<div class="mhead"><div><b>点名册信息核对与修正</b>'
+    +'<div class="tiny">共 '+ROSTER_CACHE.length+' 人 · 修改后立即同步到系统后台点名册识别信息</div></div>'
+    +'<button class="close" onclick="closeModal()">×</button></div><div class="mbody">';
+  h+='<div class="tblwrap"><table style="min-width:0"><thead><tr>'
+    +'<th>姓名</th><th>学号</th><th>班级</th><th>操作</th></tr></thead><tbody>';
+  ROSTER_CACHE.forEach((x,i)=>{
+    h+='<tr id="rr_'+i+'"><td>'+esc(x.name)+'</td><td class="num">'+esc(x.sid)+'</td><td>'+esc(x.class)+'</td>'
+      +'<td class="ops-cell"><div class="ops">'
+      +'<button class="btn ghost sm" onclick="editRoster('+i+')">编辑</button>'
+      +'<button class="btn danger sm" onclick="delRoster('+i+')">删除</button></div></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">'
+    +'<b style="font-size:13px">补录同学</b>'
+    +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'
+    +'<input class="input" id="rnName" placeholder="姓名" style="width:130px">'
+    +'<input class="input" id="rnSid" placeholder="学号" style="width:170px">'
+    +'<input class="input" id="rnCls" placeholder="班级" style="width:170px">'
+    +'<button class="btn primary sm" onclick="addRoster()">新增</button></div></div>';
+  h+='<div style="display:flex;justify-content:flex-end;margin-top:16px">'
+    +'<button class="btn ghost" onclick="closeModal()">关闭</button></div></div>';
+  openModal(h);
+}
+function editRoster(i){
+  const x=ROSTER_CACHE[i], tr=document.getElementById('rr_'+i);
+  if(!tr)return;
+  tr.innerHTML='<td><input class="input" id="reName" value="'+esc(x.name)+'" style="width:110px"></td>'
+    +'<td><input class="input" id="reSid" value="'+esc(x.sid)+'" style="width:150px"></td>'
+    +'<td><input class="input" id="reCls" value="'+esc(x.class)+'" style="width:150px"></td>'
+    +'<td class="ops-cell"><div class="ops">'
+    +'<button class="btn primary sm" onclick="saveRoster('+i+')">保存</button>'
+    +'<button class="btn ghost sm" onclick="renderRoster()">取消</button></div></td>';
+}
+async function saveRoster(i){
+  const x=ROSTER_CACHE[i];
+  const name=document.getElementById('reName').value.trim(),
+        ns=document.getElementById('reSid').value.trim(),
+        cl=document.getElementById('reCls').value.trim();
+  if(!name||!ns||!cl){toast('请完整填写姓名、学号、班级');return;}
+  if(ns!==x.sid&&!confirm('学号由 '+x.sid+' 改为 '+ns+'。\n\n该旧学号原有的作答草稿与 IP 绑定将被清除（同学可重新进入并获得完整考试时间），确定继续吗？'))return;
+  try{
+    await post('/api/admin/roster/update',{token:TOKEN,action:'edit',student_id:x.sid,name,new_sid:ns,class_name:cl});
+    toast('已更新并同步到系统后台点名册',3500);
+    await load();await openRoster();
+  }catch(e){toast('保存失败：'+e.message,4500);}
+}
+async function addRoster(){
+  const name=document.getElementById('rnName').value.trim(),
+        ns=document.getElementById('rnSid').value.trim(),
+        cl=document.getElementById('rnCls').value.trim();
+  if(!name||!ns||!cl){toast('请完整填写姓名、学号、班级');return;}
+  try{
+    await post('/api/admin/roster/update',{token:TOKEN,action:'add',name,new_sid:ns,class_name:cl});
+    toast('已补录并同步到系统后台点名册',3500);
+    await load();await openRoster();
+  }catch(e){toast('补录失败：'+e.message,4500);}
+}
+async function delRoster(i){
+  const x=ROSTER_CACHE[i];
+  if(!confirm('确定从后台点名册中删除 '+x.name+'（'+x.sid+'）吗？\n\n仅无答卷的同学可删除；删除后该同学将无法进入答题系统。'))return;
+  try{
+    await post('/api/admin/roster/update',{token:TOKEN,action:'delete',student_id:x.sid});
+    toast('已从后台点名册中删除',3500);
+    await load();await openRoster();
+  }catch(e){toast('删除失败：'+e.message,4500);}
+}
+
 const $=id=>document.getElementById(id);
 const STATE={not_started:['未开始','badge none'],answering:['答题中','badge auto'],submitted:['已交卷','badge manual']};
 function fmt(ms){if(ms==null)return '—';if(ms<0)ms=0;const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
@@ -106,6 +195,7 @@ async function load(){
   const s=r.summary;
   $('kpis').innerHTML=[['名册人数',s.roster],['未开始',s.not_started],['答题中',s.answering],['已交卷',s.submitted]]
     .map(([t,v])=>'<div class="k"><b>'+v+'</b><span>'+t+'</span></div>').join('');
+  $('rosterStat').textContent='后台点名册识别信息共 '+s.roster+' 人';
   $('resetStat').textContent='当前：草稿 '+s.drafts+' 份 · 答卷 '+s.submissions+' 份 · IP 绑定 '+s.ip_binds+' 个 · 已阅卷 '+s.graded+' 份 · 数据时间 '+esc(s.server_time);
   const cls=[...new Set(r.items.map(x=>x.class_name))].sort();
   const keep=$('fClass').value;
@@ -205,6 +295,7 @@ function showMain(){
     toast('已退出登录');
   };
   $('btnRefresh').onclick=()=>load().then(()=>toast('已刷新')).catch(e=>toast('刷新失败：'+e.message));
+  $('btnRoster').onclick=()=>openRoster();
   ['fState','fClass'].forEach(id=>$(id).onchange=render);
   $('fKey').oninput=render;
   $('btnResetSel').onclick=()=>doReset(selected(),$('fScope').value||'all');

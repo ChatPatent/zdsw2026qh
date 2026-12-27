@@ -108,7 +108,8 @@ textarea.input{resize:vertical;line-height:1.75}
 .qcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;
   margin-bottom:14px;box-shadow:var(--shadow2)}
 .qhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
-.qhead .no{font-weight:700;color:var(--brand-d)}
+/* 全版本统一：题干紧跟题号同一行，题号不加蓝色高亮，统一黑色 */
+.qtext .no{font-weight:700;color:var(--ink);margin-right:2px}
 .qtext{white-space:pre-wrap;font-size:14px;line-height:1.85;margin-bottom:12px}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .opt{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border:1px solid var(--line);

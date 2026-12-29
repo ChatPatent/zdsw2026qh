@@ -199,7 +199,7 @@ async function delOne(id){
   await post('/api/delete',{token:TOKEN,id});toast('已删除');load();
 }
 async function autoAll(){
-  if(!confirm('将对全部答卷执行自动阅卷（已有人工作业的结果会保留人工状态，评阅明细以本次自动结果为基础）。继续？'))return;
+  if(!confirm('将对全部答卷执行自动阅卷（含综述题按评分参考三维初评；已有人工作业的结果会保留人工状态，评阅明细以本次自动结果为基础）。继续？'))return;
   const r=await post('/api/grade',{token:TOKEN,mode:'auto'});
   toast('已自动阅卷 '+r.count+' 份');load();
 }
